@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediBook — Nearby Doctor Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;1,300&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0E1117;--bg2: #161B25;--surface: #1C2333;--surface2: #232B3E;
+  --border: rgba(255,255,255,0.08);--border2: rgba(255,255,255,0.14);
+  --primary: #3ECFB2;--primary-dim: rgba(62,207,178,0.12);--primary-dim2: rgba(62,207,178,0.2);
+  --accent: #FF7B5C;--accent-dim: rgba(255,123,92,0.12);
+  --blue: #5B9BF5;--blue-dim: rgba(91,155,245,0.12);
+  --text: #EEF0F4;--text2: #8B92A5;--text3: #545C70;
+  --success: #3ECFB2;--danger: #FF5E5E;--warning: #F9C74F;
+  --radius: 16px;--radius-sm: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);--shadow-lg: 0 12px 48px rgba(0,0,0,0.6);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+h1,h2,h3,h4{font-family:'Fraunces',serif;font-weight:300}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+nav{background:rgba(14,17,23,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;gap:6px;height:64px;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.nav-brand{font-family:'Fraunces',serif;font-size:22px;color:var(--primary);display:flex;align-items:center;gap:10px;margin-right:auto;cursor:pointer}
+.nav-brand .pulse{width:8px;height:8px;background:var(--primary);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(62,207,178,0.5)}50%{box-shadow:0 0 0 6px rgba(62,207,178,0)}}
+.nav-link{padding:7px 12px;border-radius:var(--radius-sm);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;border:none;background:none;font-family:inherit}
+.nav-link:hover,.nav-link.active{background:var(--primary-dim);color:var(--primary)}
+.nav-btn{padding:8px 16px;background:var(--primary);color:#0E1117;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;font-family:inherit}
+.nav-btn:hover{background:#5DDFC8}
+.nav-user{display:flex;align-items:center;gap:8px;padding:5px 12px;background:var(--primary-dim);border:1px solid rgba(62,207,178,0.2);border-radius:50px}
+.nav-avatar{width:28px;height:28px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0E1117;font-size:11px;font-weight:700}
+.nav-username{font-size:13px;font-weight:500;color:var(--primary)}
+.loc-pill{display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--blue-dim);border:1px solid rgba(91,155,245,0.2);border-radius:50px;font-size:12px;color:var(--blue);font-weight:500;white-space:nowrap;cursor:pointer;transition:all .18s}
+.loc-pill:hover{background:rgba(91,155,245,0.2);border-color:rgba(91,155,245,0.4)}
+.loc-dot{width:6px;height:6px;background:var(--blue);border-radius:50%;animation:pulse-b 2s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse-b{0%,100%{box-shadow:0 0 0 0 rgba(91,155,245,0.6)}50%{box-shadow:0 0 0 5px rgba(91,155,245,0)}}
+.hero{padding:80px 80px 60px;display:flex;align-items:center;gap:60px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(62,207,178,0.06) 0%,transparent 70%);pointer-events:none}
+.hero-text{flex:1;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--primary-dim);border:1px solid rgba(62,207,178,0.25);color:var(--primary);padding:6px 14px;border-radius:50px;font-size:12px;font-weight:500;margin-bottom:24px}
+.hero h1{font-size:58px;line-height:1.06;margin-bottom:20px;letter-spacing:-0.03em}
+.hero h1 em{color:var(--primary);font-style:italic}
+.hero h1 span{color:var(--text2)}
+.hero p{font-size:16px;color:var(--text2);max-width:480px;margin-bottom:36px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{padding:13px 26px;background:var(--primary);color:#0E1117;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-primary:hover{background:#5DDFC8;transform:translateY(-2px);box-shadow:0 8px 24px rgba(62,207,178,0.3)}
+.btn-outline{padding:13px 26px;background:transparent;color:var(--text);border:1.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.hero-visual{flex:0 0 360px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.stat-card .num{font-family:'Fraunces',serif;font-size:34px;color:var(--primary);font-weight:300}
+.stat-card .lbl{font-size:12px;color:var(--text2);margin-top:4px}
+.stat-card.dk{background:var(--surface2)}
+.features{padding:20px 80px 80px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:border-color .2s}
+.feat:hover{border-color:rgba(62,207,178,0.3)}
+.feat-icon{width:42px;height:42px;background:var(--primary-dim);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:16px}
+.feat h3{font-size:16px;margin-bottom:8px}
+.feat p{font-size:13px;color:var(--text2)}
+.loc-banner{background:var(--blue-dim);border:1px solid rgba(91,155,245,0.2);border-radius:var(--radius);padding:18px 22px;display:flex;align-items:center;gap:14px;margin-bottom:24px;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.loc-banner .lbi{font-size:24px;flex-shrink:0}
+.loc-banner .lbt{flex:1}
+.loc-banner .lbt strong{display:block;font-size:14px;color:var(--text);margin-bottom:2px}
+.loc-banner .lbt span{font-size:12px;color:var(--text2)}
+.loc-banner .lbb{background:var(--blue-dim);border:1px solid rgba(91,155,245,0.3);color:var(--blue);padding:4px 12px;border-radius:50px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;transition:all .18s}
+.loc-banner .lbb:hover{background:rgba(91,155,245,0.2)}
+.prox-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:50px;font-size:11px;font-weight:600}
+.prox-near{background:rgba(62,207,178,0.12);color:var(--primary);border:1px solid rgba(62,207,178,0.25)}
+.prox-mid{background:rgba(249,199,79,0.1);color:var(--warning);border:1px solid rgba(249,199,79,0.2)}
+.prox-far{background:rgba(139,146,165,0.08);color:var(--text2);border:1px solid var(--border)}
+.dist-bar{height:3px;background:var(--border);border-radius:2px;margin-top:6px;overflow:hidden}
+.dist-fill{height:100%;border-radius:2px;transition:width .5s ease}
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px;width:100%;max-width:430px;box-shadow:var(--shadow-lg)}
+.auth-card h2{font-size:30px;margin-bottom:6px;letter-spacing:-0.02em}
+.auth-card .sub{color:var(--text2);font-size:14px;margin-bottom:28px}
+.role-tabs{display:flex;background:var(--bg2);border-radius:var(--radius-sm);padding:4px;gap:4px;margin-bottom:24px}
+.role-tab{flex:1;padding:8px;text-align:center;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .18s;border:none;background:none;font-family:inherit}
+.role-tab.active{background:var(--primary-dim);color:var(--primary);border:1px solid rgba(62,207,178,0.2)}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);font-family:inherit;font-size:14px;color:var(--text);transition:border-color .18s;outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);background:var(--bg)}
+.form-group textarea{resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-full{width:100%;padding:13px;background:var(--primary);color:#0E1117;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:all .18s;font-family:inherit}
+.btn-full:hover{background:#5DDFC8}
+.auth-switch{text-align:center;margin-top:16px;font-size:13px;color:var(--text2)}
+.auth-switch a{color:var(--primary);cursor:pointer;font-weight:500}
+.msg{padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;margin-bottom:14px;display:none}
+.msg.error{background:rgba(255,94,94,0.1);color:var(--danger);border:1px solid rgba(255,94,94,0.2);display:block}
+.msg.success{background:var(--primary-dim);color:var(--primary);border:1px solid rgba(62,207,178,0.2);display:block}
+.main-content{flex:1;padding:36px 40px;overflow-y:auto;max-height:calc(100vh - 64px)}
+.page-title{font-size:32px;margin-bottom:4px;letter-spacing:-0.02em}
+.page-sub{color:var(--text2);font-size:14px;margin-bottom:28px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.kpi{padding:20px}
+.kpi .kpi-label{font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.kpi .kpi-val{font-family:'Fraunces',serif;font-size:32px;color:var(--text);font-weight:300}
+.kpi .kpi-icon{font-size:20px;margin-bottom:8px}
+.doctor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.doctor-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all .22s;position:relative;overflow:hidden;cursor:pointer}
+.doctor-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),transparent);opacity:0;transition:opacity .2s}
+.doctor-card:hover{border-color:rgba(62,207,178,0.25);box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.doctor-card:hover::before{opacity:1}
+.doctor-card.nearby{border-color:rgba(62,207,178,0.18)}
+.doc-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.doc-avatar{width:54px;height:54px;background:var(--primary-dim);border:1px solid rgba(62,207,178,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.doc-name{font-family:'Fraunces',serif;font-size:17px;font-weight:300;margin-bottom:4px}
+.doc-spec{font-size:11px;color:var(--primary);font-weight:600;background:var(--primary-dim);display:inline-block;padding:2px 9px;border-radius:50px;margin-bottom:5px}
+.doc-details{font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.doc-details span{display:flex;align-items:center;gap:7px}
+.doc-details .val{color:var(--text);font-weight:500}
+.city-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:var(--blue-dim);border:1px solid rgba(91,155,245,0.15);color:var(--blue);border-radius:50px;font-size:11px;font-weight:500}
+.slot-section{margin-top:12px}
+.slots-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.slot-chips{display:flex;flex-wrap:wrap;gap:5px}
+.slot-chip{padding:3px 10px;border-radius:50px;font-size:12px;cursor:pointer;border:1.5px solid var(--border2);background:var(--bg2);color:var(--text2);transition:all .15s;font-family:inherit}
+.slot-chip:hover,.slot-chip.selected{background:var(--primary);color:#0E1117;border-color:var(--primary);font-weight:600}
+.slot-chip.booked{background:var(--bg);color:var(--text3);cursor:not-allowed;text-decoration:line-through;border-color:var(--border);opacity:.5}
+.doc-actions{margin-top:12px;display:flex;gap:7px}
+.btn-sm{padding:7px 14px;font-size:12px;font-weight:600;border-radius:8px;cursor:pointer;transition:all .18s;border:none;font-family:inherit}
+.btn-green{background:var(--primary);color:#0E1117}
+.btn-green:hover{background:#5DDFC8}
+.btn-ghost{background:transparent;color:var(--text2);border:1.5px solid var(--border2)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:rgba(255,94,94,0.12);color:var(--danger);border:1px solid rgba(255,94,94,0.18)}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.btn-warning{background:rgba(249,199,79,0.12);color:var(--warning);border:1px solid rgba(249,199,79,0.18)}
+.search-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-input{flex:1;min-width:200px;padding:11px 16px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);font-family:inherit;font-size:14px;color:var(--text);outline:none}
+.search-input:focus{border-color:var(--primary)}
+.filter-select{padding:11px 12px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);font-family:inherit;font-size:13px;color:var(--text);outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--primary)}
+.sort-bar{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.sort-btn{padding:6px 14px;border-radius:50px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border2);background:transparent;color:var(--text2);transition:all .15s;font-family:inherit}
+.sort-btn:hover,.sort-btn.active{background:var(--primary-dim);border-color:rgba(62,207,178,0.3);color:var(--primary)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--bg2);padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,0.02)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:50px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(62,207,178,0.1);color:var(--primary);border:1px solid rgba(62,207,178,0.2)}
+.badge-red{background:rgba(255,94,94,0.1);color:var(--danger);border:1px solid rgba(255,94,94,0.15)}
+.badge-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(91,155,245,0.15)}
+.badge-orange{background:rgba(255,123,92,0.1);color:var(--accent);border:1px solid rgba(255,123,92,0.2)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:34px;width:100%;max-width:540px;box-shadow:var(--shadow-lg);position:relative;max-height:90vh;overflow-y:auto;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h3{font-size:24px;margin-bottom:5px;letter-spacing:-0.02em}
+.modal .sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+.modal-close{position:absolute;top:14px;right:14px;background:var(--bg2);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;font-size:14px;cursor:pointer;color:var(--text2);display:flex;align-items:center;justify-content:center}
+.schedule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.schedule-slot{padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);text-align:center}
+.schedule-slot .time{font-size:13px;font-weight:600;color:var(--text)}
+.schedule-slot .sstatus{font-size:11px;color:var(--text3);margin-top:2px}
+.schedule-slot.available{border-color:rgba(62,207,178,0.3);background:var(--primary-dim)}
+.schedule-slot.available .time{color:var(--primary)}
+.schedule-slot.booked{border-color:rgba(255,123,92,0.3);background:var(--accent-dim)}
+.schedule-slot.booked .time{color:var(--accent)}
+.empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty .icon{font-size:42px;margin-bottom:12px}
+.empty p{font-size:15px}
+#toast{position:fixed;bottom:24px;right:24px;padding:13px 20px;background:var(--surface);border:1px solid var(--border2);color:var(--text);border-radius:var(--radius-sm);font-size:13px;z-index:9999;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;box-shadow:var(--shadow-lg)}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.green{background:var(--primary-dim);border-color:rgba(62,207,178,0.3);color:var(--primary)}
+#toast.red{background:rgba(255,94,94,0.1);border-color:rgba(255,94,94,0.2);color:var(--danger)}
+.divider{height:1px;background:var(--border);margin:22px 0}
+.section-title{font-size:20px;margin-bottom:14px;letter-spacing:-0.01em}
+.profile-header{display:flex;align-items:center;gap:20px;margin-bottom:24px}
+.profile-avatar{width:64px;height:64px;background:var(--primary-dim);border:2px solid rgba(62,207,178,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:22px;font-weight:700}
+.profile-info h2{font-size:24px;margin-bottom:3px;letter-spacing:-0.02em}
+.profile-info p{color:var(--text2);font-size:13px}
+/* Stars */
+.stars{display:flex;gap:2px}
+.star{font-size:14px;color:var(--text3)}
+.star.filled{color:var(--warning)}
+.star.half{color:var(--warning)}
+/* Doctor Detail Modal */
+.doc-modal-hero{background:var(--bg2);border-radius:12px;padding:20px;margin-bottom:20px;display:flex;gap:16px;align-items:flex-start}
+.doc-modal-avatar{width:70px;height:70px;background:var(--primary-dim);border:2px solid rgba(62,207,178,0.3);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.doc-modal-info h2{font-size:22px;margin-bottom:4px}
+.doc-modal-info .spec-tag{font-size:12px;color:var(--primary);font-weight:600;background:var(--primary-dim);display:inline-block;padding:3px 10px;border-radius:50px;margin-bottom:8px}
+.doc-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.doc-info-item{background:var(--bg2);border-radius:10px;padding:12px}
+.doc-info-item .label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.doc-info-item .value{font-size:14px;font-weight:600;color:var(--text)}
+.reviews-section{margin-bottom:20px}
+.review-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.review-card .reviewer{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.reviewer-avatar{width:28px;height:28px;background:var(--blue-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue)}
+.reviewer-name{font-size:13px;font-weight:600}
+.review-date{font-size:11px;color:var(--text3);margin-left:auto}
+.review-text{font-size:13px;color:var(--text2);line-height:1.5}
+/* Payment */
+.pay-methods{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.pay-option{background:var(--bg2);border:1.5px solid var(--border2);border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .18s}
+.pay-option:hover{border-color:rgba(62,207,178,0.3)}
+.pay-option.selected{border-color:var(--primary);background:var(--primary-dim)}
+.pay-icon{font-size:20px;width:36px;height:36px;background:var(--surface);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.pay-info{flex:1}
+.pay-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.pay-desc{font-size:12px;color:var(--text2)}
+.pay-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pay-option.selected .pay-radio{border-color:var(--primary);background:var(--primary)}
+.pay-option.selected .pay-radio::after{content:'';width:8px;height:8px;background:#0E1117;border-radius:50%;display:block}
+.card-fields{margin-top:10px;display:none;animation:fadeIn .25s ease}
+.upi-field{margin-top:10px;display:none;animation:fadeIn .25s ease}
+/* Receipt */
+.receipt{background:var(--bg);border:1px dashed rgba(62,207,178,0.3);border-radius:14px;padding:24px;text-align:center;position:relative;overflow:hidden}
+.receipt::before{content:'MediBook';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-20deg);font-family:'Fraunces',serif;font-size:80px;color:rgba(62,207,178,0.04);font-weight:300;white-space:nowrap;pointer-events:none}
+.receipt-header{margin-bottom:20px}
+.receipt-logo{font-family:'Fraunces',serif;font-size:24px;color:var(--primary);margin-bottom:6px}
+.receipt-id{font-size:12px;color:var(--text3);letter-spacing:.08em}
+.receipt-status{display:inline-flex;align-items:center;gap:6px;background:var(--primary-dim);border:1px solid rgba(62,207,178,0.3);color:var(--primary);padding:6px 18px;border-radius:50px;font-size:13px;font-weight:600;margin-top:12px}
+.receipt-rows{text-align:left;margin:18px 0}
+.receipt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.receipt-row:last-child{border-bottom:none}
+.receipt-row .rk{color:var(--text2)}
+.receipt-row .rv{font-weight:600}
+.receipt-total{background:var(--primary-dim);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.receipt-total .rtk{font-size:14px;font-weight:600}
+.receipt-total .rtv{font-family:'Fraunces',serif;font-size:22px;color:var(--primary);font-weight:300}
+/* Location Picker */
+.loc-picker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;max-height:300px;overflow-y:auto}
+.loc-city-btn{padding:10px;background:var(--bg2);border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;color:var(--text2);transition:all .15s;text-align:center}
+.loc-city-btn:hover{border-color:rgba(91,155,245,0.4);color:var(--blue);background:var(--blue-dim)}
+.loc-city-btn.selected{border-color:var(--blue);background:var(--blue-dim);color:var(--blue);font-weight:600}
+.loc-radius-selector{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.radius-btn{padding:5px 12px;border-radius:50px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border2);background:transparent;color:var(--text2);transition:all .15s;font-family:inherit}
+.radius-btn:hover,.radius-btn.active{background:var(--primary-dim);border-color:rgba(62,207,178,0.3);color:var(--primary)}
+/* Star rating input */
+.star-input{display:flex;gap:4px}
+.star-inp{font-size:22px;cursor:pointer;color:var(--text3);transition:color .15s;background:none;border:none}
+.star-inp:hover,.star-inp.active{color:var(--warning)}
+@media(max-width:800px){
+  .hero{flex-direction:column;padding:40px 24px}
+  .hero h1{font-size:38px}
+  .hero-visual{display:none}
+  .features{grid-template-columns:1fr;padding:20px 24px 60px}
+  .main-content{padding:20px 16px}
+  .doctor-grid{grid-template-columns:1fr}
+  .doc-info-grid{grid-template-columns:1fr}
+  nav{padding:0 16px;gap:4px}
+  .loc-picker-grid{grid-template-columns:repeat(2,1fr)}
+}
+.nearby-strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:24px;scrollbar-width:none}
+.nearby-strip::-webkit-scrollbar{display:none}
+.nearby-chip{flex-shrink:0;background:var(--surface);border:1px solid rgba(62,207,178,0.2);border-radius:var(--radius);padding:14px 18px;cursor:pointer;transition:all .18s;min-width:180px}
+.nearby-chip:hover{border-color:var(--primary);background:var(--primary-dim);transform:translateY(-2px)}
+.nearby-chip .nc-name{font-size:14px;font-weight:600;margin-bottom:3px}
+.nearby-chip .nc-spec{font-size:11px;color:var(--primary)}
+.nearby-chip .nc-dist{font-size:11px;color:var(--text2);margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content-wrap">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ==================== LANDING ==================== -->
+<div id="landing" class="screen active">
+  <nav>
+    <div class="nav-brand"><div class="pulse"></div>MediBook</div>
+    <button class="nav-btn" onclick="showScreen('auth')">Book Now</button>
+  </nav>
+  <div class="hero">
+    <div class="hero-text">
+      <div class="hero-badge">🏥 India's Smartest Doctor Booking</div>
+      <h1>Find <em>Nearby</em><br><span>Doctors</span> Instantly</h1>
+      <p>Book verified specialists near you with real-time distance sorting — just like ordering food, but for your health.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showScreen('auth')">Book Appointment</button>
+        <button class="btn-outline" onclick="showScreen('auth')">Sign In</button>
+        <button class="btn-outline" style="border-color:rgba(91,155,245,0.4);color:var(--blue)" onclick="showScreen('auth');setTimeout(()=>showRegCard('doctor'),100)">🩺 Register as Doctor</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="num">500+</div><div class="lbl">Verified Doctors</div></div>
+        <div class="stat-card dk"><div class="num">15</div><div class="lbl">Cities Covered</div></div>
+        <div class="stat-card dk"><div class="num">98%</div><div class="lbl">Satisfaction Rate</div></div>
+        <div class="stat-card"><div class="num">24/7</div><div class="lbl">Booking Available</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-icon">📍</div><h3>Location-Based Search</h3><p>Set your location anywhere across India — change it anytime to find doctors in any city you choose.</p></div>
+    <div class="feat"><div class="feat-icon">💳</div><h3>Secure Payments</h3><p>Pay via UPI, Credit/Debit Card, or Net Banking. Booking confirmed only after successful payment.</p></div>
+    <div class="feat"><div class="feat-icon">⭐</div><h3>Verified Reviews</h3><p>Real patient reviews and ratings for every doctor. Make informed decisions based on experience.</p></div>
+  </div>
+</div>
+
+<!-- ==================== AUTH ==================== -->
+<div id="auth" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="showScreen('landing')"><div class="pulse"></div>MediBook</div>
+    <button class="nav-link" onclick="showScreen('landing')">← Back</button>
+  </nav>
+  <div class="auth-wrap">
+    <div class="auth-card" id="login-card">
+      <h2>Welcome back</h2>
+      <div class="sub">Sign in to your MediBook account</div>
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setLoginRole('patient',this)">🧑 Patient</button>
+        <button class="role-tab" onclick="setLoginRole('doctor',this)">🩺 Doctor</button>
+        <button class="role-tab" onclick="setLoginRole('admin',this)">⚙️ Admin</button>
+      </div>
+      <div id="login-msg" class="msg"></div>
+      <div class="form-group"><label>Username</label><input id="login-user" type="text" placeholder="Enter username" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="form-group"><label>Password</label><input id="login-pass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-full" onclick="doLogin()">Sign In</button>
+      <div class="auth-switch">No account? <a onclick="showRegCard('patient')">Register as Patient</a> · <a onclick="showRegCard('doctor')" style="color:var(--blue)">Register as Doctor</a></div>
+    </div>
+
+    <!-- PATIENT REGISTER -->
+    <div class="auth-card" id="register-card" style="display:none">
+      <h2>Create account</h2>
+      <div class="sub">Join MediBook as a patient</div>
+      <div id="reg-msg" class="msg"></div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input id="reg-fname" type="text"></div>
+        <div class="form-group"><label>Last Name</label><input id="reg-lname" type="text"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input id="reg-email" type="email"></div>
+      <div class="form-group"><label>Phone</label><input id="reg-phone" type="tel"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Username</label><input id="reg-uname" type="text"></div>
+        <div class="form-group"><label>Password</label><input id="reg-pass" type="password"></div>
+      </div>
+      <button class="btn-full" onclick="doRegister()">Create Account</button>
+      <div class="auth-switch">Have account? <a onclick="showLoginCard(true)">Sign In</a> · <a onclick="showRegCard('doctor')" style="color:var(--blue)">Register as Doctor</a></div>
+    </div>
+
+    <!-- DOCTOR REGISTER -->
+    <div class="auth-card" id="doctor-register-card" style="display:none;max-width:520px">
+      <h2>Register as Doctor</h2>
+      <div class="sub">Submit your details — an admin will review and approve your registration</div>
+      <div id="dreg-msg" class="msg"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input id="dreg-name" type="text" placeholder="Dr. Full Name"></div>
+        <div class="form-group"><label>Specialization</label><input id="dreg-spec" type="text" placeholder="e.g. Cardiologist"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Qualification</label><input id="dreg-qual" type="text" placeholder="MBBS, MD..."></div>
+        <div class="form-group"><label>Experience</label><input id="dreg-exp" type="text" placeholder="e.g. 5 yrs"></div>
+      </div>
+      <div class="form-group"><label>Hospital / Clinic</label><input id="dreg-hosp" type="text" placeholder="Hospital or clinic name"></div>
+      <div class="form-row">
+        <div class="form-group"><label>City</label><select id="dreg-city"></select></div>
+        <div class="form-group"><label>Consultation Fee (₹)</label><input id="dreg-fee" type="number" placeholder="500"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Username</label><input id="dreg-uname" type="text"></div>
+        <div class="form-group"><label>Password</label><input id="dreg-pass" type="password"></div>
+      </div>
+      <div class="form-group"><label>About / Bio</label><textarea id="dreg-about" rows="3" placeholder="Brief description of your experience and expertise..."></textarea></div>
+      <button class="btn-full" style="background:var(--blue);color:#fff" onclick="submitDoctorRequest()">Submit Registration Request</button>
+      <div class="auth-switch">Already registered? <a onclick="showLoginCard(true)">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PATIENT DASH ==================== -->
+<div id="patient-dash" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="showScreen('landing')"><div class="pulse"></div>MediBook</div>
+    <button class="nav-link" id="pnav-home" onclick="patientPage('home')">Home</button>
+    <button class="nav-link" id="pnav-search" onclick="patientPage('search')">Find Doctors</button>
+    <button class="nav-link" id="pnav-appointments" onclick="patientPage('appointments')">My Bookings</button>
+    <button class="nav-link" id="pnav-profile" onclick="patientPage('profile')">Profile</button>
+    <div class="loc-pill" id="patient-loc-pill" onclick="openLocPicker()">
+      <div class="loc-dot"></div><span id="patient-loc-text">Detecting...</span> <span style="font-size:10px">▼</span>
+    </div>
+    <div class="nav-user"><div class="nav-avatar" id="patient-avatar-nav">U</div><span class="nav-username" id="patient-name-nav">User</span></div>
+    <button class="nav-btn" style="background:transparent;color:var(--text2);border:1px solid var(--border2);font-weight:400;font-size:12px" onclick="logout()">Sign Out</button>
+  </nav>
+  <div class="main-content" id="patient-main"></div>
+</div>
+
+<!-- ==================== DOCTOR DASH ==================== -->
+<div id="doctor-dash" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="showScreen('landing')"><div class="pulse"></div>MediBook</div>
+    <button class="nav-link" id="dnav-home" onclick="doctorPage('home')">Dashboard</button>
+    <button class="nav-link" id="dnav-schedule" onclick="doctorPage('schedule')">My Schedule</button>
+    <button class="nav-link" id="dnav-patients" onclick="doctorPage('patients')">Appointments</button>
+    <button class="nav-link" id="dnav-profile" onclick="doctorPage('profile')">Profile</button>
+    <div class="nav-user"><div class="nav-avatar" id="doctor-avatar-nav">D</div><span class="nav-username" id="doctor-name-nav">Doctor</span></div>
+    <button class="nav-btn" style="background:transparent;color:var(--text2);border:1px solid var(--border2);font-weight:400;font-size:12px" onclick="logout()">Sign Out</button>
+  </nav>
+  <div class="main-content" id="doctor-main"></div>
+</div>
+
+<!-- ==================== ADMIN DASH ==================== -->
+<div id="admin-dash" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="showScreen('landing')"><div class="pulse"></div>MediBook <span style="font-size:10px;background:var(--accent-dim);color:var(--accent);padding:2px 7px;border-radius:50px;font-family:inherit;font-weight:600;margin-left:4px">ADMIN</span></div>
+    <button class="nav-link" id="anav-dash" onclick="adminPage('dashboard')">Dashboard</button>
+    <button class="nav-link" id="anav-requests" onclick="adminPage('requests')" style="position:relative">Doctor Requests <span id="req-badge" style="display:none;position:absolute;top:2px;right:2px;width:8px;height:8px;background:var(--accent);border-radius:50%"></span></button>
+    <button class="nav-link" id="anav-users" onclick="adminPage('users')">Patients</button>
+    <button class="nav-link" id="anav-doctors" onclick="adminPage('doctors')">Doctors</button>
+    <button class="nav-link" id="anav-appts" onclick="adminPage('appointments')">Appointments</button>
+    <button class="nav-link" id="anav-reports" onclick="adminPage('reports')">Reports</button>
+    <div class="nav-user" style="background:var(--accent-dim);border-color:rgba(255,123,92,0.2)"><div class="nav-avatar" style="background:var(--accent);color:#fff">A</div><span class="nav-username" style="color:var(--accent)">Admin</span></div>
+    <button class="nav-btn" style="background:transparent;color:var(--text2);border:1px solid var(--border2);font-weight:400;font-size:12px" onclick="logout()">Sign Out</button>
+  </nav>
+  <div class="main-content" id="admin-main"></div>
+</div>
+
+<script>
+// ====== CITY COORDINATES (India) ======
+const CITIES = {
+  'Mumbai':    {lat:19.0760,lng:72.8777},
+  'Delhi':     {lat:28.6139,lng:77.2090},
+  'Bangalore': {lat:12.9716,lng:77.5946},
+  'Hyderabad': {lat:17.3850,lng:78.4867},
+  'Chennai':   {lat:13.0827,lng:80.2707},
+  'Kolkata':   {lat:22.5726,lng:88.3639},
+  'Pune':      {lat:18.5204,lng:73.8567},
+  'Ahmedabad': {lat:23.0225,lng:72.5714},
+  'Surat':     {lat:21.1702,lng:72.8311},
+  'Jaipur':    {lat:26.9124,lng:75.7873},
+  'Lucknow':   {lat:26.8467,lng:80.9462},
+  'Indore':    {lat:22.7196,lng:75.8577},
+  'Nagpur':    {lat:21.1458,lng:79.0882},
+  'Vadodara':  {lat:22.3072,lng:73.1812},
+  'Bhopal':    {lat:23.2599,lng:77.4126},
+};
+
+// ====== DB ======
+const db = {
+  users:[
+    {id:'u1',username:'patient1',password:'pass123',role:'patient',name:'Riya Sharma',email:'riya@email.com',phone:'9876543210'},
+    {id:'u2',username:'patient2',password:'pass123',role:'patient',name:'Amit Patel',email:'amit@email.com',phone:'9876543211'},
+    {id:'u3',username:'patient3',password:'pass123',role:'patient',name:'Priya Mehta',email:'priya@email.com',phone:'9876543212'},
+  ],
+  doctors:[
+    {id:'d1',username:'drsmith',password:'pass123',role:'doctor',name:'Dr. Arjun Mehta',specialization:'Cardiologist',dept:'Cardiology',experience:'12 yrs',qualification:'MBBS, MD (Cardiology), DM - AIIMS Delhi',hospital:'Apollo Hospitals',languages:'Hindi, English',fee:800,available:true,city:'Mumbai',slots:['09:00','10:00','11:00','14:00','15:00','16:00'],avatar:'🫀',rating:4.8,reviewCount:124,about:'Dr. Arjun Mehta is a senior interventional cardiologist with over 12 years of experience in treating complex cardiac conditions. He specializes in coronary angioplasty, heart failure management, and preventive cardiology.'},
+    {id:'d2',username:'drpriya',password:'pass123',role:'doctor',name:'Dr. Priya Nair',specialization:'Dermatologist',dept:'Dermatology',experience:'8 yrs',qualification:'MBBS, DVD, DNB - Dermatology',hospital:'Fortis Hospital',languages:'Hindi, English, Malayalam',fee:600,available:true,city:'Pune',slots:['09:30','11:00','12:00','14:30','16:00'],avatar:'🧴',rating:4.6,reviewCount:89,about:'Dr. Priya Nair is an expert dermatologist specializing in medical and cosmetic dermatology. She has extensive experience in treating acne, psoriasis, eczema, and performing laser treatments.'},
+    {id:'d3',username:'drkumar',password:'pass123',role:'doctor',name:'Dr. Suresh Kumar',specialization:'Orthopedist',dept:'Orthopedics',experience:'15 yrs',qualification:'MBBS, MS (Ortho) - PGI Chandigarh',hospital:'Medanta Hospital',languages:'Hindi, English, Punjabi',fee:900,available:true,city:'Ahmedabad',slots:['10:00','11:30','14:00','15:30'],avatar:'🦴',rating:4.9,reviewCount:210,about:'Dr. Suresh Kumar is a highly experienced orthopedic surgeon specializing in joint replacement, sports injuries, and spine surgery. He has performed over 5,000 successful surgeries.'},
+    {id:'d4',username:'drrao',password:'pass123',role:'doctor',name:'Dr. Deepa Rao',specialization:'Pediatrician',dept:'Pediatrics',experience:'10 yrs',qualification:'MBBS, MD (Pediatrics) - JIPMER',hospital:'Rainbow Children\'s Hospital',languages:'Telugu, Hindi, English',fee:500,available:true,city:'Hyderabad',slots:['09:00','10:30','11:30','14:00','15:00'],avatar:'👶',rating:4.7,reviewCount:156,about:'Dr. Deepa Rao is a dedicated pediatrician with a decade of experience in child healthcare. She specializes in newborn care, pediatric infectious diseases, and vaccination programs.'},
+    {id:'d5',username:'drgupta',password:'pass123',role:'doctor',name:'Dr. Vikram Gupta',specialization:'Neurologist',dept:'Neurology',experience:'18 yrs',qualification:'MBBS, MD, DM (Neurology) - NIMHANS',hospital:'Max Super Speciality Hospital',languages:'Hindi, English',fee:1200,available:false,city:'Delhi',slots:['10:00','11:00','15:00','16:00'],avatar:'🧠',rating:4.9,reviewCount:302,about:'Dr. Vikram Gupta is one of India\'s leading neurologists with 18 years of expertise in treating epilepsy, stroke, Parkinson\'s disease, and neuromuscular disorders.'},
+    {id:'d6',username:'drshah',password:'pass123',role:'doctor',name:'Dr. Neha Shah',specialization:'Gynecologist',dept:'Gynecology',experience:'9 yrs',qualification:'MBBS, DGO, DNB (OBG)',hospital:'Saifee Hospital',languages:'Gujarati, Hindi, English',fee:700,available:true,city:'Surat',slots:['09:00','10:00','11:30','14:00','16:30'],avatar:'🩺',rating:4.8,reviewCount:178,about:'Dr. Neha Shah is a compassionate gynecologist and obstetrician specializing in high-risk pregnancies, laparoscopic surgery, and women\'s health management.'},
+    {id:'d7',username:'drsinha',password:'pass123',role:'doctor',name:'Dr. Rajiv Sinha',specialization:'General Physician',dept:'General Medicine',experience:'6 yrs',qualification:'MBBS, MD (General Medicine)',hospital:'Columbia Asia Hospital',languages:'Hindi, English, Bengali',fee:400,available:true,city:'Bangalore',slots:['09:00','09:30','10:00','11:00','14:00','15:00'],avatar:'💊',rating:4.5,reviewCount:67,about:'Dr. Rajiv Sinha is a general medicine specialist providing comprehensive primary healthcare. He focuses on preventive care, chronic disease management, and health check-ups.'},
+    {id:'d8',username:'drchandra',password:'pass123',role:'doctor',name:'Dr. Anita Chandra',specialization:'ENT Specialist',dept:'ENT',experience:'11 yrs',qualification:'MBBS, MS (ENT) - KEM Hospital Mumbai',hospital:'Narayana Health',languages:'Kannada, Hindi, English',fee:650,available:true,city:'Vadodara',slots:['10:30','12:00','14:30','16:00'],avatar:'👂',rating:4.6,reviewCount:93,about:'Dr. Anita Chandra is an experienced ENT surgeon specializing in endoscopic sinus surgery, cochlear implants, and treatment of hearing disorders.'},
+    {id:'d9',username:'drtiwari',password:'pass123',role:'doctor',name:'Dr. Mohan Tiwari',specialization:'Ophthalmologist',dept:'Ophthalmology',experience:'14 yrs',qualification:'MBBS, MS (Ophthalmology), FICO',hospital:'Sankara Eye Hospital',languages:'Tamil, Hindi, English',fee:750,available:true,city:'Chennai',slots:['09:00','10:00','11:00','14:00','15:30'],avatar:'👁️',rating:4.7,reviewCount:144,about:'Dr. Mohan Tiwari is a leading eye specialist with expertise in cataract surgery, LASIK, retinal diseases, and glaucoma management. He has performed over 8,000 successful eye surgeries.'},
+  ],
+  admin:[{id:'a1',username:'admin',password:'admin123',role:'admin',name:'System Admin'}],
+  doctorRequests:[],
+  appointments:[
+    {id:'ap1',patientId:'u1',doctorId:'d1',date:'2025-07-15',slot:'09:00',status:'confirmed',reason:'Chest pain checkup',paymentId:'PAY001',paymentMethod:'UPI',paymentAmount:800},
+    {id:'ap2',patientId:'u1',doctorId:'d4',date:'2025-07-18',slot:'10:30',status:'confirmed',reason:'Child vaccination',paymentId:'PAY002',paymentMethod:'Card',paymentAmount:500},
+    {id:'ap3',patientId:'u2',doctorId:'d2',date:'2025-07-16',slot:'11:00',status:'cancelled',reason:'Skin rash',paymentId:'PAY003',paymentMethod:'UPI',paymentAmount:600},
+    {id:'ap4',patientId:'u3',doctorId:'d7',date:'2025-07-14',slot:'14:00',status:'confirmed',reason:'Fever and cold',paymentId:'PAY004',paymentMethod:'NetBanking',paymentAmount:400},
+  ],
+  reviews:[
+    {id:'r1',doctorId:'d1',patientId:'u1',patientName:'Riya S.',rating:5,text:'Dr. Mehta is absolutely brilliant. He diagnosed my condition accurately and explained everything clearly. Highly recommended!',date:'2025-06-10'},
+    {id:'r2',doctorId:'d1',patientId:'u2',patientName:'Amit P.',rating:5,text:'Very professional and experienced doctor. Wait time was minimal and the consultation was thorough.',date:'2025-05-22'},
+    {id:'r3',doctorId:'d1',patientId:'u3',patientName:'Priya M.',rating:4,text:'Good doctor, explains well. The clinic is well-maintained.',date:'2025-05-15'},
+    {id:'r4',doctorId:'d2',patientId:'u1',patientName:'Riya S.',rating:5,text:'Dr. Nair is amazing! My skin condition improved significantly after her treatment.',date:'2025-06-05'},
+    {id:'r5',doctorId:'d2',patientId:'u3',patientName:'Priya M.',rating:4,text:'Knowledgeable and patient. Gave detailed advice for my skin care routine.',date:'2025-04-30'},
+    {id:'r6',doctorId:'d3',patientId:'u2',patientName:'Amit P.',rating:5,text:'Dr. Kumar performed my knee surgery and I recovered much faster than expected. World-class doctor!',date:'2025-05-18'},
+    {id:'r7',doctorId:'d6',patientId:'u1',patientName:'Riya S.',rating:5,text:'Dr. Shah is compassionate and very thorough. Made me feel comfortable throughout.',date:'2025-06-20'},
+    {id:'r8',doctorId:'d9',patientId:'u3',patientName:'Priya M.',rating:5,text:'Excellent eye specialist. My LASIK was done perfectly. Vision is crystal clear now!',date:'2025-06-25'},
+  ],
+};
+
+let currentUser=null, loginRole='patient', userLoc=null, searchRadius=500, pendingBooking=null, selectedPayMethod=null;
+
+// ====== GEO ======
+function haversine(lat1,lng1,lat2,lng2){
+  const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLng=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function nearestCity(lat,lng){
+  let best=null,bestD=Infinity;
+  for(const [c,p] of Object.entries(CITIES)){const d=haversine(lat,lng,p.lat,p.lng);if(d<bestD){bestD=d;best=c;}}
+  return best;
+}
+function docDist(doc){
+  if(!userLoc||!CITIES[doc.city])return 9999;
+  return haversine(userLoc.lat,userLoc.lng,CITIES[doc.city].lat,CITIES[doc.city].lng);
+}
+function distLabel(km){
+  if(km>9000)return 'Unknown';if(km<5)return 'Same city';
+  if(km<50)return `~${Math.round(km)} km`;
+  if(km<200)return `~${Math.round(km/10)*10} km`;
+  return `~${Math.round(km/100)*100} km`;
+}
+function proxClass(km){return km<100?'prox-near':km<500?'prox-mid':'prox-far';}
+function proxLabel(km){return km<100?'📍 Nearby':km<500?'🚗 Reachable':'✈️ Far';}
+function proxBarW(km){return Math.max(6,100-Math.min(km/13,94))+'%';}
+function proxBarColor(km){return km<100?'var(--primary)':km<500?'var(--warning)':'var(--text3)';}
+
+async function detectLocation(){
+  return new Promise(resolve=>{
+    if(!navigator.geolocation){resolve(null);return;}
+    navigator.geolocation.getCurrentPosition(
+      pos=>{const lat=pos.coords.latitude,lng=pos.coords.longitude;resolve({lat,lng,city:nearestCity(lat,lng)});},
+      ()=>resolve(null),{timeout:7000}
+    );
+  });
+}
+async function initLoc(textId){
+  const el=document.getElementById(textId);
+  if(userLoc){if(el)el.textContent=userLoc.city;return;}
+  const loc=await detectLocation();
+  userLoc=loc||{lat:21.1702,lng:72.8311,city:'Surat'};
+  if(el)el.textContent=userLoc.city;
+}
+
+// ====== LOCATION PICKER ======
+function openLocPicker(){
+  const cities=Object.keys(CITIES).sort();
+  openModal(`
+    <h3>📍 Change Location</h3>
+    <p class="sub">Set your location to find nearby doctors — like Zomato!</p>
+    <button class="btn-sm btn-ghost" style="margin-bottom:12px;width:100%" onclick="autoDetectLoc()">🎯 Use My Current Location</button>
+    <div class="form-group"><label>Or Search City</label><input type="text" id="city-search" placeholder="Type city name..." oninput="filterCities(this.value)" style="margin-bottom:0"></div>
+    <div class="loc-picker-grid" id="city-grid">
+      ${cities.map(c=>`<button class="loc-city-btn ${userLoc&&userLoc.city===c?'selected':''}" onclick="setLocCity('${c}')">${c}</button>`).join('')}
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600">Filter by Radius from your location:</div>
+    <div class="loc-radius-selector">
+      ${[50,100,200,500,9999].map(r=>`<button class="radius-btn ${searchRadius===r?'active':''}" onclick="setRadius(${r})">${r===9999?'All India':r+'km'}</button>`).join('')}
+    </div>
+  `);
+}
+function filterCities(q){
+  const cities=Object.keys(CITIES).sort().filter(c=>c.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('city-grid').innerHTML=cities.map(c=>`<button class="loc-city-btn ${userLoc&&userLoc.city===c?'selected':''}" onclick="setLocCity('${c}')">${c}</button>`).join('');
+}
+function setLocCity(city){
+  userLoc={...CITIES[city],city};
+  document.getElementById('patient-loc-text').textContent=city;
+  closeModal();
+  toast(`📍 Location set to ${city}`,'green');
+  patientPage('home');
+}
+async function autoDetectLoc(){
+  toast('Detecting location...','');
+  const loc=await detectLocation();
+  if(loc){userLoc=loc;document.getElementById('patient-loc-text').textContent=loc.city;closeModal();toast(`📍 Located: ${loc.city}`,'green');patientPage('home');}
+  else{toast('Could not detect location. Select manually.','red');}
+}
+function setRadius(r){
+  searchRadius=r;
+  document.querySelectorAll('.radius-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  toast(`Radius: ${r===9999?'All India':r+'km'}`,'');
+}
+
+// ====== STARS ======
+function renderStars(rating,size=14){
+  let html='<div class="stars">';
+  for(let i=1;i<=5;i++){
+    if(rating>=i)html+=`<span class="star filled" style="font-size:${size}px">★</span>`;
+    else if(rating>=i-0.5)html+=`<span class="star half" style="font-size:${size}px">★</span>`;
+    else html+=`<span class="star" style="font-size:${size}px">★</span>`;
+  }
+  return html+'</div>';
+}
+
+// ====== UTILS ======
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='show '+type;setTimeout(()=>t.className='',2800);}
+function openModal(html){document.getElementById('modal-content').innerHTML=html;document.getElementById('modal-overlay').classList.add('open');}
+function closeModal(e){if(!e||e.target===document.getElementById('modal-overlay'))document.getElementById('modal-overlay').classList.remove('open');}
+function genId(){return Math.random().toString(36).slice(2,8);}
+function fmtDate(d){if(!d)return '—';return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+function getDoc(id){return db.doctors.find(d=>d.id===id);}
+function getUser(id){return db.users.find(u=>u.id===id);}
+function patientAppts(uid){return db.appointments.filter(a=>a.patientId===uid);}
+function doctorAppts(did){return db.appointments.filter(a=>a.doctorId===did);}
+function isBooked(docId,date,slot){return db.appointments.some(a=>a.doctorId===docId&&a.date===date&&a.slot===slot&&a.status!=='cancelled');}
+function docReviews(docId){return db.reviews.filter(r=>r.doctorId===docId);}
+
+// ====== AUTH ======
+function showLoginCard(show){document.getElementById('login-card').style.display=show?'block':'none';document.getElementById('register-card').style.display='none';document.getElementById('doctor-register-card').style.display='none';}
+function showRegCard(type){
+  document.getElementById('login-card').style.display='none';
+  document.getElementById('register-card').style.display='none';
+  document.getElementById('doctor-register-card').style.display='none';
+  if(type==='patient'){
+    document.getElementById('register-card').style.display='block';
+  } else {
+    // populate city dropdown
+    const sel=document.getElementById('dreg-city');
+    sel.innerHTML=Object.keys(CITIES).sort().map(c=>`<option value="${c}">${c}</option>`).join('');
+    document.getElementById('doctor-register-card').style.display='block';
+  }
+}
+function submitDoctorRequest(){
+  const name=document.getElementById('dreg-name').value.trim();
+  const spec=document.getElementById('dreg-spec').value.trim();
+  const qual=document.getElementById('dreg-qual').value.trim();
+  const exp=document.getElementById('dreg-exp').value.trim();
+  const hosp=document.getElementById('dreg-hosp').value.trim();
+  const city=document.getElementById('dreg-city').value;
+  const fee=parseInt(document.getElementById('dreg-fee').value)||500;
+  const uname=document.getElementById('dreg-uname').value.trim();
+  const pass=document.getElementById('dreg-pass').value.trim();
+  const about=document.getElementById('dreg-about').value.trim();
+  const msg=document.getElementById('dreg-msg');
+  if(!name||!spec||!qual||!exp||!hosp||!uname||!pass){msg.textContent='Please fill all required fields.';msg.className='msg error';return;}
+  if(pass.length<6){msg.textContent='Password must be at least 6 characters.';msg.className='msg error';return;}
+  if([...db.users,...db.doctors,...db.doctorRequests].find(u=>u.username===uname)){msg.textContent='Username already taken.';msg.className='msg error';return;}
+  const req={id:'req'+genId(),name,specialization:spec,qualification:qual,experience:exp,hospital:hosp,city,fee,username:uname,password:pass,about,status:'pending',submittedAt:new Date().toISOString(),dept:spec,languages:'Hindi, English',slots:['09:00','10:00','11:00','14:00','15:00'],avatar:'🩺',rating:4.5,reviewCount:0};
+  db.doctorRequests.push(req);
+  msg.textContent='✅ Request submitted! You will be able to login once admin approves your registration.';
+  msg.className='msg success';
+  // clear form
+  ['dreg-name','dreg-spec','dreg-qual','dreg-exp','dreg-hosp','dreg-fee','dreg-uname','dreg-pass','dreg-about'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  setTimeout(()=>showLoginCard(true),3500);
+}
+function setLoginRole(role,el){loginRole=role;document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim(),p=document.getElementById('login-pass').value.trim(),msg=document.getElementById('login-msg');
+  if(!u||!p){msg.textContent='Please fill all fields.';msg.className='msg error';return;}
+  msg.className='msg';
+  // Check pending requests
+  if(loginRole==='doctor'){
+    const pending=db.doctorRequests.find(r=>r.username===u&&r.password===p&&r.status==='pending');
+    if(pending){msg.textContent='⏳ Your registration is pending admin approval. Please wait.';msg.className='msg error';return;}
+    const rejected=db.doctorRequests.find(r=>r.username===u&&r.password===p&&r.status==='rejected');
+    if(rejected){msg.textContent='❌ Your registration was rejected. Please contact support.';msg.className='msg error';return;}
+  }
+  let found=loginRole==='patient'?db.users.find(x=>x.username===u&&x.password===p):loginRole==='doctor'?db.doctors.find(x=>x.username===u&&x.password===p):db.admin.find(x=>x.username===u&&x.password===p);
+  if(!found){msg.textContent='Invalid credentials.';msg.className='msg error';return;}
+  currentUser=found;
+  if(found.role==='patient'){initPatientDash();showScreen('patient-dash');}
+  else if(found.role==='doctor'){initDoctorDash();showScreen('doctor-dash');}
+  else{initAdminDash();showScreen('admin-dash');}
+  toast('Welcome, '+found.name.split(' ')[0]+'! 👋','green');
+}
+function doRegister(){
+  const fn=document.getElementById('reg-fname').value.trim(),ln=document.getElementById('reg-lname').value.trim();
+  const email=document.getElementById('reg-email').value.trim(),phone=document.getElementById('reg-phone').value.trim();
+  const uname=document.getElementById('reg-uname').value.trim(),pass=document.getElementById('reg-pass').value.trim();
+  const msg=document.getElementById('reg-msg');
+  if(!fn||!ln||!email||!phone||!uname||!pass){msg.textContent='All fields required.';msg.className='msg error';return;}
+  if(pass.length<6){msg.textContent='Password min 6 chars.';msg.className='msg error';return;}
+  if([...db.users,...db.doctors].find(u=>u.username===uname)){msg.textContent='Username taken.';msg.className='msg error';return;}
+  const nu={id:'u'+genId(),username:uname,password:pass,role:'patient',name:fn+' '+ln,email,phone};
+  db.users.push(nu);
+  msg.textContent='Account created! Redirecting...';msg.className='msg success';
+  setTimeout(()=>{currentUser=nu;initPatientDash();showScreen('patient-dash');toast('Account created! 🎉','green');},1000);
+}
+function logout(){currentUser=null;userLoc=null;showScreen('landing');toast('Signed out.');}
+
+// ====== DOCTOR DETAIL MODAL ======
+function openDoctorDetail(docId){
+  const doc=getDoc(docId),km=docDist(doc),reviews=docReviews(docId);
+  const today=new Date().toISOString().split('T')[0];
+  openModal(`
+    <div class="doc-modal-hero">
+      <div class="doc-modal-avatar">${doc.avatar}</div>
+      <div class="doc-modal-info">
+        <div class="spec-tag">${doc.specialization}</div>
+        <h2>${doc.name}</h2>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          ${renderStars(doc.rating,16)}
+          <span style="font-size:13px;font-weight:600">${doc.rating}</span>
+          <span style="font-size:12px;color:var(--text2)">(${doc.reviewCount} reviews)</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="city-tag">📍 ${doc.city}</span>
+          <span class="prox-badge ${proxClass(km)}">${proxLabel(km)} — ${distLabel(km)}</span>
+          ${doc.available?'<span class="badge badge-green">✓ Available</span>':'<span class="badge badge-red">✗ Unavailable</span>'}
+        </div>
+      </div>
+    </div>
+    <div class="doc-info-grid">
+      <div class="doc-info-item"><div class="label">Experience</div><div class="value">⏱️ ${doc.experience}</div></div>
+      <div class="doc-info-item"><div class="label">Consultation Fee</div><div class="value">💰 ₹${doc.fee}</div></div>
+      <div class="doc-info-item"><div class="label">Department</div><div class="value">🏥 ${doc.dept}</div></div>
+      <div class="doc-info-item"><div class="label">Hospital</div><div class="value">🏨 ${doc.hospital||'—'}</div></div>
+      <div class="doc-info-item" style="grid-column:1/-1"><div class="label">Qualification</div><div class="value" style="font-size:13px">🎓 ${doc.qualification||'—'}</div></div>
+      <div class="doc-info-item" style="grid-column:1/-1"><div class="label">Languages</div><div class="value" style="font-size:13px">🗣️ ${doc.languages||'Hindi, English'}</div></div>
+    </div>
+    ${doc.about?`<div style="background:var(--bg2);border-radius:10px;padding:14px;margin-bottom:18px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">About</div><div style="font-size:13px;color:var(--text2);line-height:1.6">${doc.about}</div></div>`:''}
+    <div class="reviews-section">
+      <h4 style="font-size:15px;margin-bottom:12px">Patient Reviews (${reviews.length})</h4>
+      ${reviews.length?reviews.slice(0,3).map(r=>`
+        <div class="review-card">
+          <div class="reviewer">
+            <div class="reviewer-avatar">${r.patientName[0]}</div>
+            <span class="reviewer-name">${r.patientName}</span>
+            ${renderStars(r.rating,12)}
+            <span class="review-date">${fmtDate(r.date)}</span>
+          </div>
+          <div class="review-text">${r.text}</div>
+        </div>`).join(''):'<div style="color:var(--text3);font-size:13px;padding:12px 0">No reviews yet.</div>'}
+    </div>
+    ${doc.available?`
+    <div class="divider"></div>
+    <h4 style="font-size:15px;margin-bottom:12px">📅 Book Appointment</h4>
+    <div class="form-group"><label>Select Date</label><input type="date" id="mdl-date" value="${today}" min="${today}" onchange="refreshMdlSlots('${docId}',this.value)"></div>
+    <div class="slots-label" style="margin-bottom:7px">Available Slots for this date</div>
+    <div class="slot-chips" id="mdl-slots">${getDocSlotsForDate(docId,today).map(s=>{const bk=isBooked(docId,today,s);return `<span class="slot-chip ${bk?'booked':''}" onclick="${!bk?`mdlPickSlot('${docId}','${s}',document.getElementById('mdl-date').value,this)`:''}">${s}${bk?' ✗':''}</span>`;}).join('')||'<span style="font-size:12px;color:var(--text3)">No slots available for this date. Try another date.</span>'}</div>
+    `:`<div style="padding:14px;background:rgba(255,94,94,0.08);border:1px solid rgba(255,94,94,0.15);border-radius:10px;text-align:center;color:var(--danger);font-size:13px;margin-top:16px">⚠️ This doctor is currently unavailable for booking.</div>`}
+  `);
+}
+
+function refreshMdlSlots(docId,date){
+  const slots=getDocSlotsForDate(docId,date);
+  document.getElementById('mdl-slots').innerHTML=slots.map(s=>{const bk=isBooked(docId,date,s);return `<span class="slot-chip ${bk?'booked':''}" onclick="${!bk?`mdlPickSlot('${docId}','${s}','${date}',this)`:''}">${s}${bk?' ✗':''}</span>`;}).join('')||'<span style="font-size:12px;color:var(--text3)">No slots available for this date. Try another date.</span>';
+}
+function mdlPickSlot(docId,slot,date,el){
+  document.querySelectorAll('#mdl-slots .slot-chip').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');
+  setTimeout(()=>openBookModal(docId,slot,date),160);
+}
+
+// ====== BOOKING + PAYMENT ======
+function openBookModal(docId,slot,date){
+  const doc=getDoc(docId),km=docDist(doc);
+  pendingBooking={docId,slot,date};selectedPayMethod=null;
+  closeModal();
+  openModal(`
+    <h3>Book Appointment</h3>
+    <p class="sub">${doc.name} · ${doc.specialization}</p>
+    <div style="padding:12px;background:var(--primary-dim);border:1px solid rgba(62,207,178,0.18);border-radius:10px;margin-bottom:16px;font-size:13px">
+      📅 <strong>${fmtDate(date)}</strong> &nbsp;·&nbsp; 🕐 <strong>${slot}</strong> &nbsp;·&nbsp; 📍 <strong>${doc.city}</strong> <span style="color:var(--text2)">(${distLabel(km)})</span>
+    </div>
+    <div class="form-group"><label>Reason for Visit</label><textarea id="book-reason" rows="2" placeholder="Describe your symptoms..."></textarea></div>
+    <div class="divider"></div>
+    <h4 style="font-size:15px;margin-bottom:12px">💳 Select Payment Method</h4>
+    <div class="pay-methods" id="pay-methods">
+      <div class="pay-option" onclick="selectPayMethod('UPI',this)">
+        <div class="pay-icon">📱</div>
+        <div class="pay-info"><div class="pay-name">UPI</div><div class="pay-desc">Google Pay, PhonePe, Paytm, BHIM</div></div>
+        <div class="pay-radio"></div>
+      </div>
+      <div class="pay-option" onclick="selectPayMethod('Card',this)">
+        <div class="pay-icon">💳</div>
+        <div class="pay-info"><div class="pay-name">Credit / Debit Card</div><div class="pay-desc">Visa, Mastercard, RuPay</div></div>
+        <div class="pay-radio"></div>
+      </div>
+      <div class="pay-option" onclick="selectPayMethod('NetBanking',this)">
+        <div class="pay-icon">🏦</div>
+        <div class="pay-info"><div class="pay-name">Net Banking</div><div class="pay-desc">All major banks supported</div></div>
+        <div class="pay-radio"></div>
+      </div>
+    </div>
+    <div class="upi-field" id="upi-field">
+      <div class="form-group"><label>UPI ID</label><input id="upi-id" type="text" placeholder="yourname@upi"></div>
+    </div>
+    <div class="card-fields" id="card-fields">
+      <div class="form-group"><label>Card Number</label><input id="card-num" type="text" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Expiry</label><input id="card-exp" type="text" placeholder="MM/YY" maxlength="5"></div>
+        <div class="form-group"><label>CVV</label><input id="card-cvv" type="password" placeholder="•••" maxlength="3"></div>
+      </div>
+      <div class="form-group"><label>Cardholder Name</label><input id="card-name" type="text" placeholder="Name on card"></div>
+    </div>
+    <div style="padding:12px;background:var(--bg2);border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin:16px 0;font-size:13px">
+      <span style="color:var(--text2)">Consultation Fee</span>
+      <span style="font-size:18px;font-family:'Fraunces',serif;color:var(--primary)">₹${doc.fee}</span>
+    </div>
+    <button class="btn-full" onclick="processPayment()">🔒 Pay ₹${doc.fee} &amp; Confirm Booking</button>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px">🔐 Secured by 256-bit SSL encryption</div>
+  `);
+}
+
+function formatCard(input){
+  let v=input.value.replace(/\D/g,'').substring(0,16);
+  input.value=v.replace(/(.{4})/g,'$1 ').trim();
+}
+
+function selectPayMethod(method,el){
+  selectedPayMethod=method;
+  document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('upi-field').style.display=method==='UPI'?'block':'none';
+  document.getElementById('card-fields').style.display=method==='Card'?'block':'none';
+}
+
+function processPayment(){
+  if(!selectedPayMethod){toast('Please select a payment method','red');return;}
+  const {docId,slot,date}=pendingBooking;
+  const doc=getDoc(docId);
+  if(isBooked(docId,date,slot)){toast('Slot no longer available!','red');closeModal();return;}
+  // Validate payment fields
+  if(selectedPayMethod==='UPI'){const upi=document.getElementById('upi-id').value.trim();if(!upi||!upi.includes('@')){toast('Enter valid UPI ID','red');return;}}
+  if(selectedPayMethod==='Card'){
+    const cn=document.getElementById('card-num').value.replace(/\s/g,'');
+    if(cn.length<16){toast('Enter valid card number','red');return;}
+    if(!document.getElementById('card-cvv').value){toast('Enter CVV','red');return;}
+  }
+  const reason=document.getElementById('book-reason').value.trim()||'General consultation';
+  const payId='PAY'+genId().toUpperCase();
+  // Simulate payment processing
+  openModal(`
+    <div style="text-align:center;padding:30px 10px">
+      <div style="font-size:48px;animation:pulse 1s ease infinite">💳</div>
+      <h3 style="margin-top:16px">Processing Payment...</h3>
+      <p style="color:var(--text2);font-size:13px;margin-top:8px">Please wait, do not close this window</p>
+      <div style="margin-top:20px;height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div id="pay-progress" style="height:100%;background:var(--primary);width:0;transition:width 2s ease;border-radius:2px"></div></div>
+    </div>
+  `);
+  setTimeout(()=>document.getElementById('pay-progress').style.width='100%',100);
+  setTimeout(()=>{
+    const apptId='ap'+genId();
+    db.appointments.push({id:apptId,patientId:currentUser.id,doctorId:docId,date,slot,status:'confirmed',reason,paymentId:payId,paymentMethod:selectedPayMethod,paymentAmount:doc.fee});
+    showReceipt(apptId);
+  },2200);
+}
+
+function showReceipt(apptId){
+  const a=db.appointments.find(x=>x.id===apptId);
+  const doc=getDoc(a.doctorId);
+  const patient=currentUser;
+  openModal(`
+    <div class="receipt">
+      <div class="receipt-header">
+        <div class="receipt-logo">🏥 MediBook</div>
+        <div style="font-size:11px;color:var(--text2)">Appointment Confirmation</div>
+        <div class="receipt-id">ID: ${a.paymentId}</div>
+        <div class="receipt-status">✅ Payment Successful</div>
+      </div>
+      <div class="receipt-rows">
+        <div class="receipt-row"><span class="rk">Patient</span><span class="rv">${patient.name}</span></div>
+        <div class="receipt-row"><span class="rk">Doctor</span><span class="rv">${doc.name}</span></div>
+        <div class="receipt-row"><span class="rk">Specialization</span><span class="rv">${doc.specialization}</span></div>
+        <div class="receipt-row"><span class="rk">Hospital</span><span class="rv">${doc.hospital||doc.city+' Clinic'}</span></div>
+        <div class="receipt-row"><span class="rk">Date</span><span class="rv">${fmtDate(a.date)}</span></div>
+        <div class="receipt-row"><span class="rk">Time Slot</span><span class="rv">${a.slot}</span></div>
+        <div class="receipt-row"><span class="rk">Location</span><span class="rv">📍 ${doc.city}</span></div>
+        <div class="receipt-row"><span class="rk">Payment Method</span><span class="rv">${a.paymentMethod}</span></div>
+        <div class="receipt-row"><span class="rk">Transaction ID</span><span class="rv" style="font-size:11px">${a.paymentId}</span></div>
+      </div>
+      <div class="receipt-total">
+        <span class="rtk">Amount Paid</span>
+        <span class="rtv">₹${a.paymentAmount}</span>
+      </div>
+      <div style="margin-top:16px;text-align:center;font-size:12px;color:var(--text3)">Please arrive 10 minutes before your scheduled time.<br>Carry a valid ID proof.</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn-sm btn-green" style="flex:1;padding:12px" onclick="closeModal();patientPage('appointments')">View My Bookings</button>
+      <button class="btn-sm btn-ghost" style="flex:1;padding:12px" onclick="closeModal();patientPage('home')">Back to Home</button>
+    </div>
+  `);
+  toast('Booking confirmed! 🎉','green');
+}
+
+// ====== PATIENT ======
+async function initPatientDash(){
+  const av=currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('patient-avatar-nav').textContent=av;
+  document.getElementById('patient-name-nav').textContent=currentUser.name.split(' ')[0];
+  patientPage('home');
+  await initLoc('patient-loc-text');
+  patientPage('home');
+}
+function patientPage(page){
+  document.querySelectorAll('[id^="pnav-"]').forEach(l=>l.classList.remove('active'));
+  document.getElementById('pnav-'+page)?.classList.add('active');
+  const m=document.getElementById('patient-main');
+  if(page==='home')renderPatientHome(m);
+  else if(page==='search')renderPatientSearch(m,'','','distance');
+  else if(page==='appointments')renderPatientAppts(m);
+  else if(page==='profile')renderPatientProfile(m);
+}
+
+function renderPatientHome(m){
+  const appts=patientAppts(currentUser.id).filter(a=>a.status==='confirmed');
+  const nearby=db.doctors.filter(d=>d.available&&docDist(d)<searchRadius).sort((a,b)=>docDist(a)-docDist(b)).slice(0,6);
+  const locBanner=userLoc?
+    `<div class="loc-banner">
+      <div class="lbi">📍</div>
+      <div class="lbt"><strong>Your location: ${userLoc.city}</strong><span>Showing doctors within ${searchRadius===9999?'all India':searchRadius+'km'} of ${userLoc.city}. Tap to change.</span></div>
+      <span class="lbb" onclick="openLocPicker()">📍 Change Location</span>
+    </div>`
+    :`<div class="loc-banner" style="border-color:rgba(249,199,79,0.2);background:rgba(249,199,79,0.04)">
+      <div class="lbi">🔍</div><div class="lbt"><strong style="color:var(--warning)">Detecting location...</strong><span>Allow location access for nearby doctors.</span></div>
+      <span class="lbb" onclick="openLocPicker()">Set Manually</span>
+    </div>`;
+  m.innerHTML=`
+    <div class="page-title">Good day, ${currentUser.name.split(' ')[0]} 👋</div>
+    <div class="page-sub">Your health dashboard</div>
+    ${locBanner}
+    <div class="card-grid">
+      <div class="card kpi"><div class="kpi-icon">📅</div><div class="kpi-label">Active Appts</div><div class="kpi-val">${appts.length}</div></div>
+      <div class="card kpi"><div class="kpi-icon">🩺</div><div class="kpi-label">Doctors Available</div><div class="kpi-val">${db.doctors.filter(d=>d.available).length}</div></div>
+      <div class="card kpi"><div class="kpi-icon">📋</div><div class="kpi-label">Total Bookings</div><div class="kpi-val">${patientAppts(currentUser.id).length}</div></div>
+      ${userLoc?`<div class="card kpi" onclick="openLocPicker()" style="cursor:pointer"><div class="kpi-icon">🏙️</div><div class="kpi-label">Your City</div><div class="kpi-val" style="font-size:20px;margin-top:4px">${userLoc.city}</div></div>`:''}
+    </div>
+    <h3 class="section-title">📍 Nearby Doctors</h3>
+    <div class="nearby-strip">
+      ${nearby.length?nearby.map(d=>`
+        <div class="nearby-chip" onclick="openDoctorDetail('${d.id}')">
+          <div style="font-size:20px;margin-bottom:6px">${d.avatar}</div>
+          <div class="nc-name">${d.name.replace('Dr. ','')}</div>
+          <div class="nc-spec">${d.specialization}</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-top:4px">${renderStars(d.rating,11)}<span style="font-size:11px;color:var(--text2)">${d.rating}</span></div>
+          <div class="nc-dist">📍 ${d.city} · ${distLabel(docDist(d))}</div>
+        </div>`).join(''):'<div style="color:var(--text3);font-size:13px;padding:20px">No nearby doctors. <a style="color:var(--primary);cursor:pointer" onclick="openLocPicker()">Change location</a></div>'}
+    </div>
+    <div class="divider"></div>
+    <h3 class="section-title">Upcoming Appointments</h3>
+    ${appts.length?`<div class="table-wrap"><table><thead><tr><th>Doctor</th><th>Specialization</th><th>Date</th><th>Slot</th><th>Status</th><th></th></tr></thead><tbody>
+    ${appts.slice(0,5).map(a=>{const d=getDoc(a.doctorId);return `<tr>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="doc-spec" style="font-size:11px">${d.specialization}</span></td>
+      <td>${fmtDate(a.date)}</td><td>${a.slot}</td>
+      <td><span class="badge badge-green">Confirmed</span></td>
+      <td><button class="btn-sm btn-danger" onclick="cancelAppt('${a.id}','patient')">Cancel</button></td></tr>`;}).join('')}
+    </tbody></table></div>`:`<div class="empty"><div class="icon">📋</div><p>No upcoming appointments. <a style="color:var(--primary);cursor:pointer" onclick="patientPage('search')">Find a doctor</a></p></div>`}
+  `;
+}
+
+function renderPatientSearch(m, q='', spec='', sortBy='distance'){
+  const today=new Date().toISOString().split('T')[0];
+  const specs=[...new Set(db.doctors.map(d=>d.specialization))].sort();
+  let list=db.doctors.filter(d=>d.available);
+  if(q)list=list.filter(d=>d.name.toLowerCase().includes(q.toLowerCase())||d.specialization.toLowerCase().includes(q.toLowerCase())||d.city.toLowerCase().includes(q.toLowerCase()));
+  if(spec)list=list.filter(d=>d.specialization===spec);
+  if(searchRadius!==9999&&userLoc)list=list.filter(d=>docDist(d)<=searchRadius);
+  if(sortBy==='distance')list.sort((a,b)=>docDist(a)-docDist(b));
+  else if(sortBy==='rating')list.sort((a,b)=>b.rating-a.rating);
+  else if(sortBy==='fee')list.sort((a,b)=>a.fee-b.fee);
+  else if(sortBy==='experience')list.sort((a,b)=>parseInt(b.experience)-parseInt(a.experience));
+  m.innerHTML=`
+    <div class="page-title">Find Doctors</div>
+    <div class="page-sub">Showing ${list.length} doctors${userLoc?` near ${userLoc.city}`:''} · <a style="color:var(--primary);cursor:pointer;font-size:13px" onclick="openLocPicker()">📍 Change Location</a></div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="Search by name, specialization or city..." value="${q}" oninput="renderPatientSearch(document.getElementById('patient-main'),this.value,document.getElementById('spec-filter').value,document.getElementById('sort-filter').value)">
+      <select class="filter-select" id="spec-filter" onchange="renderPatientSearch(document.getElementById('patient-main'),document.querySelector('.search-input').value,this.value,document.getElementById('sort-filter').value)">
+        <option value="">All Specializations</option>
+        ${specs.map(s=>`<option value="${s}" ${s===spec?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <select class="filter-select" id="sort-filter" onchange="renderPatientSearch(document.getElementById('patient-main'),document.querySelector('.search-input').value,document.getElementById('spec-filter').value,this.value)">
+        <option value="distance" ${sortBy==='distance'?'selected':''}>📍 Nearest First</option>
+        <option value="rating" ${sortBy==='rating'?'selected':''}>⭐ Top Rated</option>
+        <option value="fee" ${sortBy==='fee'?'selected':''}>💰 Lowest Fee</option>
+        <option value="experience" ${sortBy==='experience'?'selected':''}>⏱️ Most Experienced</option>
+      </select>
+    </div>
+    <div class="doctor-grid">
+      ${list.length?list.map(doc=>{const km=docDist(doc);const reviews=docReviews(doc.id);return `
+        <div class="doctor-card ${km<100?'nearby':''}" onclick="openDoctorDetail('${doc.id}')">
+          <div class="doc-top">
+            <div class="doc-avatar">${doc.avatar}</div>
+            <div style="flex:1">
+              <div class="doc-name">${doc.name}</div>
+              <span class="doc-spec">${doc.specialization}</span><br>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+                ${renderStars(doc.rating,12)}
+                <span style="font-size:12px;font-weight:600">${doc.rating}</span>
+                <span style="font-size:11px;color:var(--text3)">(${doc.reviewCount})</span>
+              </div>
+            </div>
+          </div>
+          <div class="doc-details">
+            <span>🏥 <span class="val">${doc.hospital||doc.dept}</span></span>
+            <span>⏱️ <span class="val">${doc.experience} experience</span></span>
+            <span>🎓 <span class="val" style="font-size:11px">${(doc.qualification||'').split(',')[0]}</span></span>
+            <span>🗣️ <span class="val">${doc.languages||'Hindi, English'}</span></span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="city-tag">📍 ${doc.city}</span>
+            <span class="prox-badge ${proxClass(km)}">${proxLabel(km)} — ${distLabel(km)}</span>
+          </div>
+          <div class="dist-bar"><div class="dist-fill" style="width:${proxBarW(km)};background:${proxBarColor(km)}"></div></div>
+          <div class="doc-actions" onclick="event.stopPropagation()">
+            <button class="btn-sm btn-green" style="flex:1" onclick="openDoctorDetail('${doc.id}')">Book — ₹${doc.fee}</button>
+            <button class="btn-sm btn-ghost" onclick="openDoctorDetail('${doc.id}')">View Profile</button>
+          </div>
+        </div>`}).join('')
+        :`<div class="empty" style="grid-column:1/-1"><div class="icon">🔍</div><p>No doctors found. <a style="color:var(--primary);cursor:pointer" onclick="openLocPicker()">Try a different location</a></p></div>`}
+    </div>
+  `;
+}
+
+function renderPatientAppts(m){
+  const all=patientAppts(currentUser.id);
+  m.innerHTML=`
+    <div class="page-title">My Appointments</div>
+    <div class="page-sub">All your bookings</div>
+    <div class="sort-bar">
+      ${['all','confirmed','cancelled'].map(t=>`<button class="sort-btn ${t==='all'?'active':''}" id="atab-${t}" onclick="filterApptTab('${t}')">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join('')}
+    </div>
+    <div id="appt-table"></div>
+  `;
+  filterApptTab('all');
+}
+function filterApptTab(status){
+  document.querySelectorAll('[id^="atab-"]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('atab-'+status)?.classList.add('active');
+  let list=patientAppts(currentUser.id);
+  if(status!=='all')list=list.filter(a=>a.status===status);
+  const wrap=document.getElementById('appt-table');
+  if(!list.length){wrap.innerHTML=`<div class="empty"><div class="icon">📋</div><p>No ${status} appointments.</p></div>`;return;}
+  wrap.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Doctor</th><th>City</th><th>Date</th><th>Slot</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(a=>{const d=getDoc(a.doctorId),km=docDist(d);const bg=a.status==='confirmed'?'badge-green':'badge-red';
+    return `<tr>
+      <td><strong>${d.name}</strong><br><span style="font-size:11px;color:var(--text2)">${d.specialization}</span></td>
+      <td><span class="city-tag">📍 ${d.city}</span></td>
+      <td>${fmtDate(a.date)}</td><td>${a.slot}</td>
+      <td><span class="badge badge-blue">₹${a.paymentAmount||d.fee} · ${a.paymentMethod||'—'}</span></td>
+      <td><span class="badge ${bg}">${a.status}</span></td>
+      <td style="display:flex;gap:5px">
+        ${a.status==='confirmed'?`<button class="btn-sm btn-danger" onclick="cancelAppt('${a.id}','patient')">Cancel</button>`:''}
+        <button class="btn-sm btn-ghost" onclick="showReceiptById('${a.id}')">Receipt</button>
+        ${a.status==='confirmed'&&!db.reviews.find(r=>r.doctorId===a.doctorId&&r.patientId===currentUser.id)?`<button class="btn-sm" style="background:rgba(249,199,79,0.12);color:var(--warning);border:1px solid rgba(249,199,79,0.2)" onclick="openReviewModal('${a.doctorId}')">Review</button>`:''}
+      </td></tr>`;}).join('')}
+  </tbody></table></div>`;
+}
+
+function showReceiptById(apptId){
+  const a=db.appointments.find(x=>x.id===apptId);
+  if(!a)return;
+  const doc=getDoc(a.doctorId);
+  openModal(`
+    <div class="receipt">
+      <div class="receipt-header">
+        <div class="receipt-logo">🏥 MediBook</div>
+        <div style="font-size:11px;color:var(--text2)">Appointment Receipt</div>
+        <div class="receipt-id">ID: ${a.paymentId||'—'}</div>
+        <div class="receipt-status">${a.status==='confirmed'?'✅ Confirmed':'❌ Cancelled'}</div>
+      </div>
+      <div class="receipt-rows">
+        <div class="receipt-row"><span class="rk">Patient</span><span class="rv">${currentUser.name}</span></div>
+        <div class="receipt-row"><span class="rk">Doctor</span><span class="rv">${doc.name}</span></div>
+        <div class="receipt-row"><span class="rk">Specialization</span><span class="rv">${doc.specialization}</span></div>
+        <div class="receipt-row"><span class="rk">Hospital/Clinic</span><span class="rv">${doc.hospital||doc.city+' Clinic'}</span></div>
+        <div class="receipt-row"><span class="rk">Date</span><span class="rv">${fmtDate(a.date)}</span></div>
+        <div class="receipt-row"><span class="rk">Time Slot</span><span class="rv">${a.slot}</span></div>
+        <div class="receipt-row"><span class="rk">Location</span><span class="rv">📍 ${doc.city}</span></div>
+        <div class="receipt-row"><span class="rk">Reason</span><span class="rv">${a.reason}</span></div>
+        <div class="receipt-row"><span class="rk">Payment Method</span><span class="rv">${a.paymentMethod||'—'}</span></div>
+        <div class="receipt-row"><span class="rk">Transaction ID</span><span class="rv" style="font-size:11px">${a.paymentId||'—'}</span></div>
+      </div>
+      <div class="receipt-total">
+        <span class="rtk">Amount Paid</span>
+        <span class="rtv">₹${a.paymentAmount||doc.fee}</span>
+      </div>
+      ${a.status==='cancelled'&&a.refundAmount?`
+      <div style="margin-top:12px;padding:12px;background:rgba(62,207,178,0.08);border:1px solid rgba(62,207,178,0.2);border-radius:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">💚 Refund Details</div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Refund Amount</span><span style="color:var(--primary);font-weight:700">₹${a.refundAmount}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Refund ID</span><span style="color:var(--text);font-size:11px">${a.refundId}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Refund To</span><span style="color:var(--text)">${a.paymentMethod}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Status</span><span class="badge badge-green" style="font-size:10px">Processed · 5–7 business days</span></div>
+      </div>`:''}
+    </div>
+    <button class="btn-sm btn-ghost" style="width:100%;margin-top:14px;padding:10px" onclick="closeModal()">Close</button>
+  `);
+}
+
+function openReviewModal(docId){
+  const doc=getDoc(docId);
+  let selectedRating=5;
+  openModal(`
+    <h3>Write a Review</h3>
+    <p class="sub">${doc.name} · ${doc.specialization}</p>
+    <div style="margin-bottom:16px">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Your Rating</div>
+      <div class="star-input" id="star-input">
+        ${[1,2,3,4,5].map(i=>`<button class="star-inp ${i<=selectedRating?'active':''}" onclick="setReviewRating(${i})">★</button>`).join('')}
+      </div>
+    </div>
+    <div class="form-group"><label>Your Review</label><textarea id="review-text" rows="4" placeholder="Share your experience with this doctor..."></textarea></div>
+    <button class="btn-full" onclick="submitReview('${docId}')">Submit Review</button>
+  `);
+}
+function setReviewRating(r){
+  document.querySelectorAll('.star-inp').forEach((s,i)=>{s.classList.toggle('active',i<r);});
+  window._reviewRating=r;
+}
+function submitReview(docId){
+  const text=document.getElementById('review-text').value.trim();
+  if(!text){toast('Please write a review','red');return;}
+  const rating=window._reviewRating||5;
+  db.reviews.push({id:'r'+genId(),doctorId:docId,patientId:currentUser.id,patientName:currentUser.name.split(' ')[0]+' '+currentUser.name.split(' ')[1]?.[0]+'.',rating,text,date:new Date().toISOString().split('T')[0]});
+  closeModal();toast('Review submitted! ⭐','green');patientPage('appointments');
+}
+
+function renderPatientProfile(m){
+  const appts=patientAppts(currentUser.id);
+  const av=currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  m.innerHTML=`
+    <div class="profile-header">
+      <div class="profile-avatar">${av}</div>
+      <div class="profile-info"><h2>${currentUser.name}</h2><p>${currentUser.email}${userLoc?' · 📍 '+userLoc.city:''}</p></div>
+    </div>
+    <div class="card" style="max-width:500px;margin-bottom:20px">
+      <h3 class="section-title">Personal Details</h3>
+      <div class="form-group"><label>Full Name</label><input type="text" value="${currentUser.name}" id="prof-name"></div>
+      <div class="form-group"><label>Email</label><input type="email" value="${currentUser.email}" id="prof-email"></div>
+      <div class="form-group"><label>Phone</label><input type="tel" value="${currentUser.phone}" id="prof-phone"></div>
+      <button class="btn-sm btn-green" style="padding:10px 20px" onclick="saveProfile()">Save Changes</button>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div class="card kpi" style="min-width:130px"><div class="kpi-icon">📅</div><div class="kpi-label">Total</div><div class="kpi-val">${appts.length}</div></div>
+      <div class="card kpi" style="min-width:130px"><div class="kpi-icon">✅</div><div class="kpi-label">Confirmed</div><div class="kpi-val">${appts.filter(a=>a.status==='confirmed').length}</div></div>
+      <div class="card kpi" style="min-width:130px"><div class="kpi-icon">❌</div><div class="kpi-label">Cancelled</div><div class="kpi-val">${appts.filter(a=>a.status==='cancelled').length}</div></div>
+    </div>
+  `;
+}
+function saveProfile(){
+  currentUser.name=document.getElementById('prof-name').value;
+  currentUser.email=document.getElementById('prof-email').value;
+  currentUser.phone=document.getElementById('prof-phone').value;
+  document.getElementById('patient-name-nav').textContent=currentUser.name.split(' ')[0];
+  toast('Profile updated!','green');
+}
+
+function cancelAppt(id,ctx){
+  const a=db.appointments.find(x=>x.id===id);if(!a)return;
+  const doc=getDoc(a.doctorId);
+  const refundAmt=a.paymentAmount||doc?.fee||0;
+  const hasPayment=refundAmt>0&&a.paymentMethod;
+  const refundBlock=hasPayment
+    ?`<div style="padding:12px;background:rgba(62,207,178,0.08);border:1px solid rgba(62,207,178,0.2);border-radius:8px;margin-bottom:18px;font-size:13px">
+        <div style="font-weight:600;color:var(--primary);margin-bottom:4px">💚 Refund Eligible</div>
+        <div style="color:var(--text2)">₹${refundAmt} will be refunded to your <strong style="color:var(--text)">${a.paymentMethod}</strong> within <strong style="color:var(--text)">5–7 business days</strong>.</div>
+      </div>`
+    :`<div style="padding:10px;background:rgba(255,94,94,0.06);border:1px solid rgba(255,94,94,0.1);border-radius:8px;margin-bottom:18px;font-size:13px;color:var(--text2)">No payment on record for this appointment.</div>`;
+  openModal(`<h3>Cancel Appointment?</h3><p class="sub">This cannot be undone.</p>
+    <div style="padding:10px;background:rgba(255,94,94,0.08);border:1px solid rgba(255,94,94,0.14);border-radius:8px;margin-bottom:14px;font-size:13px;color:var(--danger)">${fmtDate(a.date)} at ${a.slot}</div>
+    ${refundBlock}
+    <div style="display:flex;gap:10px">
+      <button class="btn-sm btn-danger" style="flex:1;padding:12px" onclick="doCancelAppt('${id}','${ctx}')">Yes, Cancel & Refund</button>
+      <button class="btn-sm btn-ghost" style="flex:1;padding:12px" onclick="closeModal()">Keep It</button>
+    </div>`);
+}
+function doCancelAppt(id,ctx){
+  const a=db.appointments.find(x=>x.id===id);
+  if(!a)return;
+  const doc=getDoc(a.doctorId);
+  const refundAmt=a.paymentAmount||doc?.fee||0;
+  a.status='cancelled';
+  if(refundAmt>0&&a.paymentMethod){
+    const refId='REF'+genId().toUpperCase();
+    a.refundId=refId;
+    a.refundAmount=refundAmt;
+    a.refundStatus='processed';
+    a.refundDate=new Date().toISOString().split('T')[0];
+    closeModal();
+    openModal(`
+      <div style="text-align:center;padding:10px 0 20px">
+        <div style="font-size:48px;margin-bottom:12px">✅</div>
+        <h3 style="margin-bottom:6px">Appointment Cancelled</h3>
+        <p style="color:var(--text2);font-size:13px;margin-bottom:20px">Your refund has been initiated.</p>
+        <div style="background:var(--primary-dim);border:1px solid rgba(62,207,178,0.25);border-radius:12px;padding:18px;text-align:left;margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px"><span style="color:var(--text2)">Refund Amount</span><span style="color:var(--primary);font-weight:700;font-size:16px">₹${refundAmt}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px"><span style="color:var(--text2)">Refund To</span><span style="color:var(--text);font-weight:500">${a.paymentMethod}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px"><span style="color:var(--text2)">Refund ID</span><span style="color:var(--text);font-size:11px">${refId}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text2)">Expected By</span><span style="color:var(--text);font-weight:500">5–7 business days</span></div>
+        </div>
+        <button class="btn-sm btn-ghost" style="width:100%;padding:11px" onclick="closeModal();${ctx==='patient'?"patientPage('appointments')":ctx==='doctor'?"doctorPage('patients')":"adminPage('appointments')"}">Done</button>
+      </div>
+    `);
+  } else {
+    closeModal();
+    toast('Appointment cancelled.','red');
+    if(ctx==='patient')patientPage('appointments');
+    else if(ctx==='doctor')doctorPage('patients');
+    else adminPage('appointments');
+  }
+}
+
+// ====== DOCTOR ======
+// scheduleOverrides: { 'YYYY-MM-DD': ['09:00','10:00',...] } — per-date custom slots
+// if no override, falls back to currentUser.slots (default slots)
+function getDocSlotsForDate(docId, date){
+  const doc = db.doctors.find(d=>d.id===docId);
+  if(!doc) return [];
+  const overrides = doc.scheduleOverrides || {};
+  return overrides[date] !== undefined ? overrides[date] : (doc.slots || []);
+}
+
+function initDoctorDash(){
+  const av=currentUser.name.replace('Dr. ','').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('doctor-avatar-nav').textContent=av;
+  document.getElementById('doctor-name-nav').textContent=currentUser.name.split(' ')[1]||currentUser.name;
+  if(!currentUser.scheduleOverrides) currentUser.scheduleOverrides={};
+  doctorPage('home');
+}
+function doctorPage(page){
+  document.querySelectorAll('[id^="dnav-"]').forEach(l=>l.classList.remove('active'));
+  document.getElementById('dnav-'+page)?.classList.add('active');
+  const m=document.getElementById('doctor-main');
+  if(page==='home')renderDoctorHome(m);
+  else if(page==='schedule')renderDoctorSchedule(m);
+  else if(page==='patients')renderDoctorPatients(m);
+  else if(page==='profile')renderDoctorProfile(m);
+}
+
+function renderDoctorHome(m){
+  const appts=doctorAppts(currentUser.id);
+  const confirmed=appts.filter(a=>a.status==='confirmed');
+  const reviews=docReviews(currentUser.id);
+  const today=new Date().toISOString().split('T')[0];
+  const todaySlots=getDocSlotsForDate(currentUser.id, today);
+  const todayAppts=confirmed.filter(a=>a.date===today);
+  // Upcoming 7 days
+  const upcoming=[];
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()+i);
+    const ds=d.toISOString().split('T')[0];
+    const dayAppts=confirmed.filter(a=>a.date===ds);
+    const daySlots=getDocSlotsForDate(currentUser.id,ds);
+    if(daySlots.length>0) upcoming.push({date:ds,appts:dayAppts,slots:daySlots});
+  }
+  m.innerHTML=`
+    <div class="page-title">Dr. ${currentUser.name.replace('Dr. ','')}</div>
+    <div class="page-sub">${currentUser.specialization} · ${currentUser.city}</div>
+    <div class="card-grid">
+      <div class="card kpi"><div class="kpi-icon">📅</div><div class="kpi-label">Today's Appts</div><div class="kpi-val">${todayAppts.length}</div></div>
+      <div class="card kpi"><div class="kpi-icon">✅</div><div class="kpi-label">Total Confirmed</div><div class="kpi-val">${confirmed.length}</div></div>
+      <div class="card kpi"><div class="kpi-icon">⭐</div><div class="kpi-label">Rating</div><div class="kpi-val">${currentUser.rating||'—'}</div></div>
+      <div class="card kpi"><div class="kpi-icon">💬</div><div class="kpi-label">Reviews</div><div class="kpi-val">${reviews.length}</div></div>
+    </div>
+    <div class="card" style="max-width:700px;margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h3 class="section-title" style="margin-bottom:0">Today's Schedule — ${fmtDate(today)}</h3>
+        <button class="btn-sm btn-ghost" onclick="doctorPage('schedule')">Manage Schedule →</button>
+      </div>
+      ${todaySlots.length?`<div class="schedule-grid">${todaySlots.map(s=>{const bk=todayAppts.find(a=>a.slot===s);return `<div class="schedule-slot ${bk?'booked':'available'}"><div class="time">${s}</div><div class="sstatus">${bk?(getUser(bk.patientId)?.name||'Patient'):'Available'}</div></div>`;}).join('')}</div>`:`<div class="empty" style="padding:24px"><div class="icon">📋</div><p>No slots configured for today. <a style="color:var(--primary);cursor:pointer" onclick="doctorPage('schedule')">Add slots →</a></p></div>`}
+    </div>
+    <div class="card" style="max-width:700px;margin-bottom:20px">
+      <h3 class="section-title">Upcoming 7 Days</h3>
+      ${upcoming.map(day=>{
+        const label=day.date===today?'Today':fmtDate(day.date);
+        const bookedCount=day.appts.length;
+        return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div style="min-width:120px;font-size:13px;font-weight:600">${label}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;flex:1">${day.slots.map(s=>{const bk=day.appts.find(a=>a.slot===s);return `<span class="slot-chip ${bk?'selected':''}" style="cursor:default;font-size:11px;padding:2px 8px">${s}${bk?` ✓`:''}</span>`;}).join('')}</div>
+          <span class="badge ${bookedCount?'badge-orange':'badge-green'}">${bookedCount}/${day.slots.length} booked</span>
+        </div>`;
+      }).join('')||'<div style="color:var(--text3);font-size:13px;padding:12px 0">No schedule set for upcoming days. <a style="color:var(--primary);cursor:pointer" onclick="doctorPage(\'schedule\')">Set up schedule →</a></div>'}
+    </div>
+    <div class="card" style="max-width:700px">
+      <h3 class="section-title">Recent Reviews</h3>
+      ${reviews.length?reviews.slice(0,3).map(r=>`
+        <div class="review-card">
+          <div class="reviewer">
+            <div class="reviewer-avatar">${r.patientName[0]}</div>
+            <span class="reviewer-name">${r.patientName}</span>
+            ${renderStars(r.rating,12)}
+            <span class="review-date">${fmtDate(r.date)}</span>
+          </div>
+          <div class="review-text">${r.text}</div>
+        </div>`).join(''):'<div style="color:var(--text3);font-size:13px">No reviews yet.</div>'}
+    </div>
+  `;
+}
+
+// ---- DOCTOR SCHEDULE MANAGER ----
+let scheduleEditDate = null;
+const ALL_TIME_OPTIONS = ['06:00','06:30','07:00','07:30','08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30','19:00','19:30','20:00'];
+
+function renderDoctorSchedule(m){
+  if(!currentUser.scheduleOverrides) currentUser.scheduleOverrides={};
+  const today=new Date().toISOString().split('T')[0];
+  if(!scheduleEditDate) scheduleEditDate=today;
+
+  // Build next 30 days
+  const days=[];
+  for(let i=0;i<30;i++){
+    const d=new Date();d.setDate(d.getDate()+i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+
+  const slots=getDocSlotsForDate(currentUser.id, scheduleEditDate);
+  const dayAppts=doctorAppts(currentUser.id).filter(a=>a.date===scheduleEditDate&&a.status==='confirmed');
+  const isOverride=currentUser.scheduleOverrides&&currentUser.scheduleOverrides[scheduleEditDate]!==undefined;
+
+  m.innerHTML=`
+    <div class="page-title">My Schedule</div>
+    <div class="page-sub">Set your available time slots for any future date</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+
+      <!-- LEFT: Date list -->
+      <div class="card" style="width:220px;flex-shrink:0;padding:16px">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Select Date</div>
+        <div style="display:flex;flex-direction:column;gap:4px;max-height:500px;overflow-y:auto">
+          ${days.map(d=>{
+            const apptCount=doctorAppts(currentUser.id).filter(a=>a.date===d&&a.status==='confirmed').length;
+            const sl=getDocSlotsForDate(currentUser.id,d);
+            const hasOvr=currentUser.scheduleOverrides&&currentUser.scheduleOverrides[d]!==undefined;
+            return `<button onclick="scheduleEditDate='${d}';doctorPage('schedule')" style="text-align:left;padding:8px 10px;border-radius:8px;border:1.5px solid ${d===scheduleEditDate?'var(--primary)':'var(--border2)'};background:${d===scheduleEditDate?'var(--primary-dim)':'var(--bg2)'};color:${d===scheduleEditDate?'var(--primary)':'var(--text2)'};cursor:pointer;font-family:inherit;font-size:12px;transition:all .15s">
+              <div style="font-weight:600;color:${d===scheduleEditDate?'var(--primary)':'var(--text)'}">${d===today?'Today':fmtDate(d)}</div>
+              <div style="font-size:11px;margin-top:2px">${sl.length} slots ${apptCount?`· <span style="color:var(--accent)">${apptCount} booked</span>`:''}${hasOvr?'· <span style="color:var(--primary)">custom</span>':''}</div>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- RIGHT: Slot editor -->
+      <div class="card" style="flex:1;min-width:280px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+          <h3 style="font-size:20px;margin:0">${scheduleEditDate===today?'Today':fmtDate(scheduleEditDate)}</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${isOverride?`<button class="btn-sm btn-ghost" onclick="resetDayToDefault('${scheduleEditDate}')">Reset to Default</button>`:''}
+            <button class="btn-sm btn-green" onclick="openAddSlotModal('${scheduleEditDate}')">+ Add Slot</button>
+          </div>
+        </div>
+
+        ${dayAppts.length?`<div style="padding:10px 14px;background:rgba(249,199,79,0.08);border:1px solid rgba(249,199,79,0.2);border-radius:8px;margin-bottom:14px;font-size:12px;color:var(--warning)">⚠️ ${dayAppts.length} patient(s) already booked on this day. You cannot remove their slots.</div>`:''}
+
+        <div style="margin-bottom:10px;font-size:12px;color:var(--text3)">${isOverride?'Custom slots for this date':'Using default slots — customize by adding/removing below'}</div>
+
+        ${slots.length?`<div class="schedule-grid" id="slot-editor-grid">
+          ${slots.map(s=>{
+            const bk=dayAppts.find(a=>a.slot===s);
+            return `<div class="schedule-slot ${bk?'booked':'available'}" style="position:relative">
+              <div class="time">${s}</div>
+              <div class="sstatus">${bk?(getUser(bk.patientId)?.name||'Booked'):'Available'}</div>
+              ${!bk?`<button onclick="removeSlot('${scheduleEditDate}','${s}')" style="position:absolute;top:4px;right:4px;background:rgba(255,94,94,0.15);border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;color:var(--danger);display:flex;align-items:center;justify-content:center;line-height:1">✕</button>`:''}
+            </div>`;
+          }).join('')}
+        </div>`:`<div class="empty" style="padding:30px"><div class="icon">⏰</div><p>No slots set for this day.<br>Click "+ Add Slot" to add time slots.</p></div>`}
+
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--text2)">💡 <strong>Tip:</strong> Changes here only affect <strong>${scheduleEditDate===today?'today':fmtDate(scheduleEditDate)}</strong>. Default slots apply to all other dates unless customised.</div>
+        <div style="margin-top:14px">
+          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Default Slots (all dates)</div>
+          <div class="slot-chips" style="margin-bottom:8px">${(currentUser.slots||[]).map(s=>`<span class="slot-chip selected" style="cursor:default">${s}</span>`).join('')}</div>
+          <button class="btn-sm btn-ghost" onclick="openEditDefaultSlots()">Edit Default Slots</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openAddSlotModal(date){
+  if(!currentUser.scheduleOverrides) currentUser.scheduleOverrides={};
+  const existing=getDocSlotsForDate(currentUser.id, date);
+  const available=ALL_TIME_OPTIONS.filter(t=>!existing.includes(t));
+  openModal(`
+    <h3>Add Time Slots</h3>
+    <p class="sub">${date===new Date().toISOString().split('T')[0]?'Today':fmtDate(date)}</p>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Select one or more slots to add:</div>
+    <div class="slot-chips" id="add-slot-chips" style="gap:6px;margin-bottom:16px">
+      ${available.map(t=>`<span class="slot-chip" onclick="this.classList.toggle('selected')">${t}</span>`).join('')}
+    </div>
+    <div class="form-group" style="margin-top:8px"><label>Or type a custom time</label><input id="custom-time" type="time" style="width:100%"></div>
+    <button class="btn-full" onclick="confirmAddSlots('${date}')">Add Selected Slots</button>
+  `);
+}
+function confirmAddSlots(date){
+  if(!currentUser.scheduleOverrides) currentUser.scheduleOverrides={};
+  const existing=getDocSlotsForDate(currentUser.id, date);
+  const selected=[...document.querySelectorAll('#add-slot-chips .slot-chip.selected')].map(s=>s.textContent);
+  const custom=document.getElementById('custom-time').value;
+  if(custom&&!selected.includes(custom)) selected.push(custom);
+  if(!selected.length){toast('Select at least one slot','red');return;}
+  const merged=[...new Set([...existing,...selected])].sort();
+  currentUser.scheduleOverrides[date]=merged;
+  closeModal();toast(`Added ${selected.length} slot(s) for ${fmtDate(date)}`,'green');
+  doctorPage('schedule');
+}
+function removeSlot(date, slot){
+  if(!currentUser.scheduleOverrides) currentUser.scheduleOverrides={};
+  const current=getDocSlotsForDate(currentUser.id, date);
+  const updated=current.filter(s=>s!==slot);
+  currentUser.scheduleOverrides[date]=updated;
+  doctorPage('schedule');
+  toast(`Removed ${slot}`,'');
+}
+function resetDayToDefault(date){
+  if(currentUser.scheduleOverrides) delete currentUser.scheduleOverrides[date];
+  doctorPage('schedule');
+  toast('Reset to default slots','green');
+}
+function openEditDefaultSlots(){
+  const current=currentUser.slots||[];
+  openModal(`
+    <h3>Edit Default Slots</h3>
+    <p class="sub">These apply to all dates without custom overrides</p>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Toggle slots on/off:</div>
+    <div class="slot-chips" id="default-slot-chips" style="gap:6px;margin-bottom:16px">
+      ${ALL_TIME_OPTIONS.map(t=>`<span class="slot-chip ${current.includes(t)?'selected':''}" onclick="this.classList.toggle('selected')">${t}</span>`).join('')}
+    </div>
+    <button class="btn-full" onclick="saveDefaultSlots()">Save Default Slots</button>
+  `);
+}
+function saveDefaultSlots(){
+  const selected=[...document.querySelectorAll('#default-slot-chips .slot-chip.selected')].map(s=>s.textContent).sort();
+  if(!selected.length){toast('Select at least one slot','red');return;}
+  currentUser.slots=selected;
+  closeModal();toast('Default slots updated!','green');
+  doctorPage('schedule');
+}
+
+function renderDoctorPatients(m){
+  const appts=doctorAppts(currentUser.id);
+  m.innerHTML=`
+    <div class="page-title">Appointments</div>
+    <div class="page-sub">Your patient bookings</div>
+    <div class="sort-bar">
+      ${['all','confirmed','cancelled'].map(t=>`<button class="sort-btn ${t==='all'?'active':''}" id="dtab-${t}" onclick="filterDoctorTab('${t}')">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join('')}
+    </div>
+    <div id="doc-appt-table"></div>
+  `;
+  filterDoctorTab('all');
+}
+function filterDoctorTab(status){
+  document.querySelectorAll('[id^="dtab-"]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('dtab-'+status)?.classList.add('active');
+  let list=doctorAppts(currentUser.id).sort((a,b)=>a.date.localeCompare(b.date));
+  if(status!=='all')list=list.filter(a=>a.status===status);
+  const wrap=document.getElementById('doc-appt-table');
+  if(!list.length){wrap.innerHTML=`<div class="empty"><div class="icon">📋</div><p>No ${status} appointments.</p></div>`;return;}
+  wrap.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Patient</th><th>Date</th><th>Slot</th><th>Reason</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(a=>{const u=getUser(a.patientId)||{name:'Unknown'};const bg=a.status==='confirmed'?'badge-green':'badge-red';
+    return `<tr><td><strong>${u.name}</strong></td><td>${fmtDate(a.date)}</td><td>${a.slot}</td><td style="font-size:12px;color:var(--text2);max-width:150px">${a.reason||'—'}</td>
+      <td><span class="badge badge-blue">₹${a.paymentAmount||currentUser.fee} · ${a.paymentMethod||'—'}</span></td>
+      <td><span class="badge ${bg}">${a.status}</span></td>
+      <td>${a.status==='confirmed'?`<button class="btn-sm btn-danger" onclick="cancelAppt('${a.id}','doctor')">Cancel</button>`:'—'}</td></tr>`;}).join('')}
+  </tbody></table></div>`;
+}
+function renderDoctorProfile(m){
+  m.innerHTML=`
+    <div class="profile-header">
+      <div class="profile-avatar" style="font-size:28px">${currentUser.avatar}</div>
+      <div class="profile-info"><h2>${currentUser.name}</h2><p>${currentUser.specialization} · ${currentUser.city}</p></div>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div class="card" style="flex:1;min-width:280px">
+        <h3 class="section-title">Professional Details</h3>
+        <div class="doc-info-grid" style="margin-bottom:0">
+          <div class="doc-info-item"><div class="label">Specialization</div><div class="value">${currentUser.specialization}</div></div>
+          <div class="doc-info-item"><div class="label">Department</div><div class="value">${currentUser.dept}</div></div>
+          <div class="doc-info-item"><div class="label">Experience</div><div class="value">${currentUser.experience}</div></div>
+          <div class="doc-info-item"><div class="label">Consultation Fee</div><div class="value">₹${currentUser.fee}</div></div>
+          <div class="doc-info-item" style="grid-column:1/-1"><div class="label">Qualification</div><div class="value" style="font-size:13px">${currentUser.qualification||'—'}</div></div>
+          <div class="doc-info-item" style="grid-column:1/-1"><div class="label">Hospital</div><div class="value">${currentUser.hospital||'—'}</div></div>
+          <div class="doc-info-item" style="grid-column:1/-1"><div class="label">Languages</div><div class="value">${currentUser.languages||'Hindi, English'}</div></div>
+        </div>
+      </div>
+      <div class="card" style="flex:1;min-width:280px">
+        <h3 class="section-title">Availability</h3>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg2);border-radius:10px;margin-bottom:14px">
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">Status</div><div style="font-size:12px;color:var(--text2)">Toggle your overall availability</div></div>
+          <button class="btn-sm ${currentUser.available?'btn-danger':'btn-green'}" onclick="toggleDoctorAvail()">${currentUser.available?'Set Unavailable':'Set Available'}</button>
+        </div>
+        <button class="btn-sm btn-ghost" style="width:100%;padding:10px" onclick="doctorPage('schedule')">📅 Manage Schedule &amp; Slots →</button>
+      </div>
+    </div>
+  `;
+}
+function toggleDoctorAvail(){currentUser.available=!currentUser.available;toast(`Status: ${currentUser.available?'Available':'Unavailable'}`,currentUser.available?'green':'');doctorPage('profile');}
+
+// ====== ADMIN ======
+function initAdminDash(){adminPage('dashboard');updateReqBadge();}
+function updateReqBadge(){
+  const pending=db.doctorRequests.filter(r=>r.status==='pending').length;
+  const badge=document.getElementById('req-badge');
+  if(badge) badge.style.display=pending>0?'inline-block':'none';
+}
+function adminPage(page){
+  document.querySelectorAll('[id^="anav-"]').forEach(l=>l.classList.remove('active'));
+  document.getElementById('anav-'+(page==='dashboard'?'dash':page))?.classList.add('active');
+  const m=document.getElementById('admin-main');
+  if(page==='dashboard')renderAdminDash(m);
+  else if(page==='requests')renderAdminRequests(m);
+  else if(page==='users')renderAdminUsers(m);
+  else if(page==='doctors')renderAdminDoctors(m);
+  else if(page==='appointments')renderAdminAppts(m);
+  else if(page==='reports')renderAdminReports(m);
+}
+function renderAdminRequests(m){
+  const reqs=db.doctorRequests;
+  const pending=reqs.filter(r=>r.status==='pending');
+  const done=reqs.filter(r=>r.status!=='pending');
+  m.innerHTML=`
+    <div class="page-title">Doctor Requests</div>
+    <div class="page-sub">${pending.length} pending · Review and approve doctor registrations</div>
+    ${pending.length===0?`<div class="empty" style="padding:40px 0"><div class="icon">✅</div><p>No pending doctor requests.</p></div>`:''}
+    ${pending.map(r=>`
+      <div class="card" style="max-width:720px;margin-bottom:16px;border-color:rgba(249,199,79,0.3);background:rgba(249,199,79,0.02)">
+        <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <div style="width:52px;height:52px;background:var(--blue-dim);border:1px solid rgba(91,155,245,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🩺</div>
+          <div style="flex:1;min-width:220px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+              <span style="font-family:'Fraunces',serif;font-size:19px">${r.name}</span>
+              <span class="badge" style="background:rgba(249,199,79,0.1);color:var(--warning);border:1px solid rgba(249,199,79,0.3)">⏳ Pending Review</span>
+            </div>
+            <div style="display:inline-block;font-size:12px;color:var(--primary);font-weight:600;background:var(--primary-dim);padding:2px 10px;border-radius:50px;margin-bottom:10px">${r.specialization}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;color:var(--text2);margin-bottom:10px">
+              <span>🎓 <strong style="color:var(--text)">${r.qualification}</strong></span>
+              <span>⏱️ <strong style="color:var(--text)">${r.experience}</strong> experience</span>
+              <span>🏥 <strong style="color:var(--text)">${r.hospital}</strong></span>
+              <span>📍 <strong style="color:var(--text)">${r.city}</strong></span>
+              <span>💰 <strong style="color:var(--text)">₹${r.fee}</strong> consultation fee</span>
+              <span>👤 Username: <strong style="color:var(--text)">@${r.username}</strong></span>
+            </div>
+            ${r.about?`<div style="font-size:12px;color:var(--text2);background:var(--bg2);border-radius:8px;padding:10px;line-height:1.5;margin-bottom:8px">${r.about}</div>`:''}
+            <div style="font-size:11px;color:var(--text3)">Submitted: ${new Date(r.submittedAt).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+            <button class="btn-sm btn-green" style="padding:10px 22px;font-size:13px;min-width:110px" onclick="approveDoctor('${r.id}')">✅ Approve</button>
+            <button class="btn-sm btn-danger" style="padding:10px 22px;font-size:13px" onclick="rejectDoctor('${r.id}')">❌ Reject</button>
+          </div>
+        </div>
+      </div>`).join('')}
+    ${done.length?`
+      <div class="divider"></div>
+      <h3 class="section-title" style="font-size:16px;color:var(--text2)">Past Decisions</h3>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Specialization</th><th>Hospital</th><th>City</th><th>Status</th><th>Username</th></tr></thead><tbody>
+      ${done.map(r=>`<tr>
+        <td><strong>${r.name}</strong></td>
+        <td><span class="doc-spec" style="font-size:11px">${r.specialization}</span></td>
+        <td style="font-size:12px">${r.hospital}</td>
+        <td><span class="city-tag">📍 ${r.city}</span></td>
+        <td><span class="badge ${r.status==='approved'?'badge-green':'badge-red'}">${r.status==='approved'?'✅ Approved':'❌ Rejected'}</span></td>
+        <td style="font-size:12px;color:var(--text2)">@${r.username}</td>
+      </tr>`).join('')}
+      </tbody></table></div>`:''}
+  `;
+}
+function approveDoctor(reqId){
+  const r=db.doctorRequests.find(x=>x.id===reqId);
+  if(!r)return;
+  r.status='approved';
+  db.doctors.push({
+    id:'d'+genId(),username:r.username,password:r.password,role:'doctor',
+    name:r.name,specialization:r.specialization,dept:r.dept||r.specialization,
+    experience:r.experience,qualification:r.qualification,hospital:r.hospital,
+    fee:r.fee,available:true,city:r.city,slots:r.slots||['09:00','10:00','11:00','14:00','15:00'],
+    avatar:'🩺',rating:4.5,reviewCount:0,languages:r.languages||'Hindi, English',about:r.about||''
+  });
+  updateReqBadge();
+  toast(`✅ ${r.name} approved and added to system!`,'green');
+  adminPage('requests');
+}
+function rejectDoctor(reqId){
+  const r=db.doctorRequests.find(x=>x.id===reqId);
+  if(!r)return;
+  openModal(`
+    <h3 style="color:var(--danger)">Reject Registration?</h3>
+    <p class="sub">${r.name} — ${r.specialization}</p>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:18px">This doctor will not be added to the system. They'll see a rejection message when they try to log in.</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn-sm btn-danger" style="flex:1;padding:12px" onclick="confirmRejectDoctor('${reqId}')">Confirm Reject</button>
+      <button class="btn-sm btn-ghost" style="flex:1;padding:12px" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function confirmRejectDoctor(reqId){
+  const r=db.doctorRequests.find(x=>x.id===reqId);
+  if(!r)return;
+  r.status='rejected';
+  closeModal();
+  updateReqBadge();
+  toast(`${r.name}'s request rejected.`,'');
+  adminPage('requests');
+}
+function renderAdminDash(m){
+  const total=db.appointments.length,conf=db.appointments.filter(a=>a.status==='confirmed').length;
+  const revenue=db.appointments.filter(a=>a.status==='confirmed').reduce((s,a)=>{const d=getDoc(a.doctorId);return s+(a.paymentAmount||d?.fee||0);},0);
+  m.innerHTML=`
+    <div class="page-title">Admin Dashboard</div>
+    <div class="page-sub">System overview</div>
+    ${db.doctorRequests.filter(r=>r.status==='pending').length>0?`<div style="background:rgba(249,199,79,0.06);border:1px solid rgba(249,199,79,0.3);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:20px;cursor:pointer" onclick="adminPage('requests')"><span style="font-size:22px">⏳</span><div><strong style="color:var(--warning)">${db.doctorRequests.filter(r=>r.status==='pending').length} Doctor Registration Request${db.doctorRequests.filter(r=>r.status==='pending').length>1?'s':''} Pending Review</strong><div style="font-size:12px;color:var(--text2);margin-top:2px">Click to review and approve or reject</div></div><span style="margin-left:auto;color:var(--warning);font-size:18px">→</span></div>`:''}
+    <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+      <div class="card kpi"><div class="kpi-icon">👥</div><div class="kpi-label">Patients</div><div class="kpi-val">${db.users.length}</div></div>
+      <div class="card kpi"><div class="kpi-icon">🩺</div><div class="kpi-label">Doctors</div><div class="kpi-val">${db.doctors.length}</div></div>
+      <div class="card kpi" style="cursor:pointer" onclick="adminPage('requests')"><div class="kpi-icon">📋</div><div class="kpi-label">Pending Requests</div><div class="kpi-val" style="color:${db.doctorRequests.filter(r=>r.status==='pending').length>0?'var(--warning)':'var(--text)'}">${db.doctorRequests.filter(r=>r.status==='pending').length}</div></div>
+      <div class="card kpi"><div class="kpi-icon">📅</div><div class="kpi-label">Appointments</div><div class="kpi-val">${total}</div></div>
+      <div class="card kpi"><div class="kpi-icon">✅</div><div class="kpi-label">Confirmed</div><div class="kpi-val">${conf}</div></div>
+      <div class="card kpi"><div class="kpi-icon">💰</div><div class="kpi-label">Revenue</div><div class="kpi-val" style="font-size:22px">₹${revenue.toLocaleString('en-IN')}</div></div>
+    </div>
+    <div class="card" style="max-width:600px">
+      <h3 class="section-title">Recent Appointments</h3>
+      <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th><th>Amount</th></tr></thead><tbody>
+      ${db.appointments.slice(-5).reverse().map(a=>{const u=getUser(a.patientId)||{name:'?'},d=getDoc(a.doctorId)||{name:'?'};
+      return `<tr><td>${u.name}</td><td>${d.name}</td><td>${fmtDate(a.date)}</td>
+        <td><span class="badge ${a.status==='confirmed'?'badge-green':'badge-red'}">${a.status}</span></td>
+        <td>₹${a.paymentAmount||d.fee||'—'}</td></tr>`;}).join('')}
+      </tbody></table></div>
+    </div>
+  `;
+}
+function renderAdminUsers(m){
+  m.innerHTML=`<div class="page-title">Manage Patients</div><div class="page-sub">All registered patients</div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Bookings</th><th></th></tr></thead><tbody>
+    ${db.users.map(u=>`<tr><td><strong>${u.name}</strong></td><td>${u.username}</td><td>${u.email}</td><td>${u.phone}</td>
+    <td>${patientAppts(u.id).length}</td>
+    <td><button class="btn-sm btn-danger" onclick="adminDelUser('${u.id}')">Delete</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function adminDelUser(id){
+  openModal(`<h3>Delete Patient?</h3><p class="sub">All their data will be removed.</p>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn-sm btn-danger" style="flex:1;padding:12px" onclick="db.users=db.users.filter(u=>u.id!=='${id}');closeModal();toast('Deleted.','');adminPage('users')">Delete</button>
+      <button class="btn-sm btn-ghost" style="flex:1;padding:12px" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function renderAdminDoctors(m){
+  const cities=Object.keys(CITIES).sort();
+  m.innerHTML=`<div class="page-title">Manage Doctors</div><div class="page-sub">All doctors across India</div>
+    <button class="btn-sm btn-green" style="margin-bottom:16px;padding:9px 18px" onclick="openAddDoctorModal()">+ Add Doctor</button>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Specialization</th><th>City</th><th>Fee</th><th>Rating</th><th>Status</th><th></th></tr></thead><tbody>
+    ${db.doctors.map(d=>`<tr>
+      <td><strong>${d.name}</strong><br><span style="font-size:11px;color:var(--text2)">${d.dept}</span></td>
+      <td>${d.specialization}</td>
+      <td><span class="city-tag">📍 ${d.city}</span></td>
+      <td>₹${d.fee}</td>
+      <td>${renderStars(d.rating||4.5,11)} <span style="font-size:11px">${d.rating||'—'}</span></td>
+      <td><span class="badge ${d.available?'badge-green':'badge-red'}">${d.available?'Available':'Unavailable'}</span></td>
+      <td style="display:flex;gap:5px">
+        <button class="btn-sm ${d.available?'btn-warning':'btn-green'}" onclick="adminToggleDoc('${d.id}')">${d.available?'Deactivate':'Activate'}</button>
+        <button class="btn-sm btn-danger" onclick="adminDelDoc('${d.id}')">Del</button>
+      </td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function adminToggleDoc(id){const d=db.doctors.find(x=>x.id===id);if(d){d.available=!d.available;toast(`${d.name}: ${d.available?'Available':'Unavailable'}`,d.available?'green':'');}adminPage('doctors');}
+function adminDelDoc(id){
+  openModal(`<h3>Remove Doctor?</h3><p class="sub">Cannot be undone.</p>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn-sm btn-danger" style="flex:1;padding:12px" onclick="db.doctors=db.doctors.filter(d=>d.id!=='${id}');closeModal();toast('Removed.','');adminPage('doctors')">Remove</button>
+      <button class="btn-sm btn-ghost" style="flex:1;padding:12px" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function openAddDoctorModal(){
+  const cities=Object.keys(CITIES).sort();
+  openModal(`<h3>Add Doctor</h3><p class="sub">Register a new doctor</p>
+    <div class="form-group"><label>Full Name</label><input id="ad-name" type="text" placeholder="Dr. Name"></div>
+    <div class="form-row"><div class="form-group"><label>Specialization</label><input id="ad-spec" type="text"></div><div class="form-group"><label>Department</label><input id="ad-dept" type="text"></div></div>
+    <div class="form-row"><div class="form-group"><label>Experience</label><input id="ad-exp" type="text" placeholder="e.g. 5 yrs"></div><div class="form-group"><label>Fee (₹)</label><input id="ad-fee" type="number"></div></div>
+    <div class="form-group"><label>Qualification</label><input id="ad-qual" type="text" placeholder="MBBS, MD..."></div>
+    <div class="form-group"><label>Hospital/Clinic</label><input id="ad-hosp" type="text"></div>
+    <div class="form-group"><label>Practice City</label><select id="ad-city">${cities.map(c=>`<option value="${c}">${c}</option>`).join('')}</select></div>
+    <div class="form-row"><div class="form-group"><label>Username</label><input id="ad-uname" type="text"></div><div class="form-group"><label>Password</label><input id="ad-pass" type="password"></div></div>
+    <button class="btn-full" onclick="addDoctorAdmin()">Add Doctor</button>`);
+}
+function addDoctorAdmin(){
+  const name=document.getElementById('ad-name').value.trim(),spec=document.getElementById('ad-spec').value.trim();
+  const dept=document.getElementById('ad-dept').value.trim(),exp=document.getElementById('ad-exp').value.trim();
+  const fee=parseInt(document.getElementById('ad-fee').value)||500,city=document.getElementById('ad-city').value;
+  const uname=document.getElementById('ad-uname').value.trim(),pass=document.getElementById('ad-pass').value.trim();
+  const qual=document.getElementById('ad-qual').value.trim(),hosp=document.getElementById('ad-hosp').value.trim();
+  if(!name||!spec||!uname||!pass){toast('Fill required fields','red');return;}
+  db.doctors.push({id:'d'+genId(),username:uname,password:pass,role:'doctor',name,specialization:spec,dept,experience:exp,qualification:qual,hospital:hosp,fee,available:true,city,slots:['09:00','10:00','11:00','14:00','15:00'],avatar:'🩺',rating:4.5,reviewCount:0,languages:'Hindi, English',about:''});
+  closeModal();toast('Doctor added in '+city+'!','green');adminPage('doctors');
+}
+function renderAdminAppts(m){
+  m.innerHTML=`<div class="page-title">All Appointments</div><div class="page-sub">System-wide records</div>
+    <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Doctor</th><th>City</th><th>Date</th><th>Slot</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+    ${db.appointments.map(a=>{const u=getUser(a.patientId)||{name:'Unknown'},d=getDoc(a.doctorId)||{name:'Unknown',city:'—'};const bg=a.status==='confirmed'?'badge-green':'badge-red';
+    return `<tr><td>${u.name}</td><td>${d.name}</td><td><span class="city-tag">📍 ${d.city}</span></td><td>${fmtDate(a.date)}</td><td>${a.slot}</td>
+      <td><span class="badge badge-blue">₹${a.paymentAmount||d.fee||'—'} · ${a.paymentMethod||'—'}</span></td>
+      <td><span class="badge ${bg}">${a.status}</span></td>
+      <td>${a.status==='confirmed'?`<button class="btn-sm btn-danger" onclick="cancelAppt('${a.id}','admin')">Cancel</button>`:'—'}</td></tr>`;}).join('')}
+    </tbody></table></div>`;
+}
+function renderAdminReports(m){
+  const byCity={};
+  db.doctors.forEach(d=>{
+    if(!byCity[d.city])byCity[d.city]={doctors:0,appts:0,confirmed:0,revenue:0};
+    byCity[d.city].doctors++;
+    doctorAppts(d.id).forEach(a=>{byCity[d.city].appts++;if(a.status==='confirmed'){byCity[d.city].confirmed++;byCity[d.city].revenue+=(a.paymentAmount||d.fee||0);}});
+  });
+  const total=db.appointments.length,conf=db.appointments.filter(a=>a.status==='confirmed').length;
+  const revenue=db.appointments.filter(a=>a.status==='confirmed').reduce((s,a)=>{const d=getDoc(a.doctorId);return s+(a.paymentAmount||d?.fee||0);},0);
+  m.innerHTML=`<div class="page-title">Reports</div><div class="page-sub">Analytics by city and specialization</div>
+    <div class="card-grid" style="margin-bottom:24px">
+      <div class="card kpi"><div class="kpi-label">Total Appts</div><div class="kpi-val">${total}</div></div>
+      <div class="card kpi"><div class="kpi-label">Confirm Rate</div><div class="kpi-val">${total?Math.round(conf/total*100):0}%</div></div>
+      <div class="card kpi"><div class="kpi-label">Patients</div><div class="kpi-val">${db.users.length}</div></div>
+      <div class="card kpi"><div class="kpi-label">Cities</div><div class="kpi-val">${Object.keys(byCity).length}</div></div>
+      <div class="card kpi"><div class="kpi-label">Revenue</div><div class="kpi-val" style="font-size:20px">₹${revenue.toLocaleString('en-IN')}</div></div>
+    </div>
+    <div class="card" style="max-width:700px;margin-bottom:18px">
+      <h3 class="section-title">By City</h3>
+      <div class="table-wrap"><table><thead><tr><th>City</th><th>Doctors</th><th>Appointments</th><th>Confirmed</th><th>Revenue</th><th>Rate</th></tr></thead><tbody>
+      ${Object.entries(byCity).sort((a,b)=>b[1].revenue-a[1].revenue).map(([city,v])=>`<tr>
+        <td><span class="city-tag">📍 ${city}</span></td><td>${v.doctors}</td><td>${v.appts}</td>
+        <td><span class="badge badge-green">${v.confirmed}</span></td>
+        <td><span class="badge badge-orange">₹${v.revenue.toLocaleString('en-IN')}</span></td>
+        <td><span class="badge badge-blue">${v.appts?Math.round(v.confirmed/v.appts*100):0}%</span></td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="card" style="max-width:700px">
+      <h3 class="section-title">Doctor Performance</h3>
+      <div class="table-wrap"><table><thead><tr><th>Doctor</th><th>City</th><th>Rating</th><th>Appts</th><th>Revenue</th></tr></thead><tbody>
+      ${db.doctors.map(d=>{const appts=doctorAppts(d.id),c=appts.filter(a=>a.status==='confirmed'),rev=c.reduce((s,a)=>s+(a.paymentAmount||d.fee||0),0);
+      return `<tr><td>${d.name}</td><td><span class="city-tag">📍 ${d.city}</span></td>
+        <td>${renderStars(d.rating||4.5,11)} ${d.rating||'—'}</td>
+        <td>${appts.length}</td><td><span class="badge badge-orange">₹${rev.toLocaleString('en-IN')}</span></td></tr>`;}).join('')}
+      </tbody></table></div>
+    </div>`;
+}
+</script>
+</body>
+</html>
